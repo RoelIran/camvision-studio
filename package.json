@@ -1,0 +1,12 @@
+{
+  "name": "camvision-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación web mobile-first para entrenar redes neuronales con cámara y programar acciones visuales en tiempo real.",
+  "scripts": {
+    "dev": "python scripts/dev_server.py --port 8080",
+    "dev:https": "python scripts/dev_server.py --port 8443 --https",
+    "deploy:vercel": "npx vercel --prod",
+    "deploy:netlify": "npx netlify-cli deploy --prod --dir=."
+  }
+}

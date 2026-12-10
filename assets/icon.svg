@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="55%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="20" y="34" width="88" height="62" rx="16" fill="#0f172a" fill-opacity="0.9"/>
+  <path d="M44 34 L52 22 H76 L84 34 Z" fill="#0f172a" fill-opacity="0.9"/>
+  <circle cx="64" cy="65" r="21" fill="none" stroke="url(#lens)" stroke-width="6"/>
+  <circle cx="64" cy="65" r="10" fill="url(#lens)"/>
+  <circle cx="69" cy="60" r="3" fill="#ffffff"/>
+  <circle cx="93" cy="48" r="4" fill="#22c55e"/>
+  <path d="M26 26 H38 M26 26 V38 M102 26 H90 M102 26 V38 M26 102 H38 M26 102 V90 M102 102 H90 M102 102 V90" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+</svg>

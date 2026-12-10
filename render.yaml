@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: camvision-studio
+    runtime: static
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(self)

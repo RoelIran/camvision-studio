@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="CamVision Studio: entrena redes neuronales con tu cámara, detecta en vivo desde el celular y programa acciones visuales con gestos y objetos." />
+  <title>CamVision Studio — IA Visual y Programación con Cámara</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/css/tokens.css" />
+  <link rel="stylesheet" href="./src/css/layout.css" />
+  <link rel="stylesheet" href="./src/css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="./assets/icon.svg" alt="CamVision Studio" class="brand-logo" />
+          <span class="brand-title">CamVision Studio</span>
+          <span class="brand-badge">TF.js · MobileNet v2</span>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <button class="nav-tab active" data-tab="train" type="button">📸 Entrenar</button>
+          <button class="nav-tab" data-tab="live" type="button">🎯 Detectar</button>
+          <button class="nav-tab" data-tab="program" type="button">🧩 Programar</button>
+          <button class="nav-tab" data-tab="model" type="button">💾 Modelo &amp; Móvil</button>
+        </nav>
+
+        <div class="header-status">
+          <span id="aiStatusPill" class="pill warn" title="Estado del motor neuronal TensorFlow.js + MobileNet">
+            <span class="pill-dot"></span>
+            <span id="aiStatusText">Cargando IA...</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <!-- Dynamic HTTPS / Permission Banner -->
+      <div id="securityBanner" class="alert warn hidden" role="status">
+        <div>
+          <strong>⚠️ Cámara protegida por HTTPS:</strong>
+          <span id="securityBannerText">Los navegadores móviles requieren HTTPS (o localhost) para usar la cámara en vivo. Puedes publicar el proyecto en Vercel/Netlify o usar el modo de subida de imágenes / cámara virtual.</span>
+        </div>
+        <button id="dismissSecurityBanner" class="btn btn-sm" type="button">Entendido</button>
+      </div>
+
+      <!-- TAB 1: CAPTURE & TRAIN -->
+      <section id="view-train" class="view-panel active" aria-label="Captura y entrenamiento">
+        <div class="grid-trainer">
+          <!-- Left Column: Camera + Training Controls -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📷 Cámara de Captura</h2>
+                  <p class="card-subtitle">Captura muestras en ráfaga o sube fotos por clase</p>
+                </div>
+                <span id="cameraModePill" class="pill info">
+                  <span class="pill-dot"></span>
+                  <span id="cameraModeText">Sin iniciar</span>
+                </span>
+              </div>
+
+              <div class="camera-stage" id="trainCameraStage">
+                <video id="trainVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
+                <canvas id="trainVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
+                <div id="trainCameraPlaceholder" class="camera-placeholder">
+                  <div style="font-size: 2.2rem;">🎥</div>
+                  <div><strong>Activa tu cámara</strong> para comenzar a capturar muestras</div>
+                  <div class="row" style="justify-content:center; margin-top:4px;">
+                    <button id="btnStartCameraTrain" class="btn btn-primary" type="button">Activar Cámara</button>
+                    <button id="btnStartVirtualTrain" class="btn" type="button">Cámara Virtual</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Virtual Camera Selector (shown when Virtual mode is active) -->
+              <div id="trainVirtualControls" class="hidden">
+                <div class="field-label" style="margin-top:10px;">Tarjeta visual activa (Cámara Virtual de prueba):</div>
+                <div class="virtual-cards-bar" data-virtual-bar></div>
+              </div>
+
+              <!-- Camera Controls Bar -->
+              <div class="row" style="margin-top: 12px;">
+                <button id="btnToggleCamTrain" class="btn btn-sm" type="button">🔄 Frontal/Trasera</button>
+                <select id="cameraSelectTrain" class="select" style="flex:1; min-width: 140px;" aria-label="Seleccionar cámara">
+                  <option value="">Cámara predeterminada</option>
+                </select>
+                <button id="btnToggleVirtualTrain" class="btn btn-sm" type="button">🧪 Virtual</button>
+                <button id="btnMirrorTrain" class="btn btn-sm" type="button" title="Invertir espejo">🪞 Espejo</button>
+              </div>
+            </div>
+
+            <!-- Training Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🧠 Entrenamiento Profundo</h2>
+                  <p class="card-subtitle">Transfer Learning sobre MobileNet v2 + Dense/Dropout/Softmax</p>
+                </div>
+                <span id="modelReadyPill" class="pill warn">
+                  <span class="pill-dot"></span>
+                  <span id="modelReadyText">Sin entrenar</span>
+                </span>
+              </div>
+
+              <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+                <div>
+                  <label class="field-label" for="inputEpochs">Épocas: <strong id="lblEpochs">20</strong></label>
+                  <input id="inputEpochs" class="range-slider" type="range" min="5" max="60" step="5" value="20" />
+                </div>
+                <div>
+                  <label class="field-label" for="inputLR">Learning Rate</label>
+                  <select id="inputLR" class="select">
+                    <option value="0.0005">0.0005 (Fino)</option>
+                    <option value="0.001" selected>0.001 (Recomendado)</option>
+                    <option value="0.003">0.003 (Rápido)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row" style="margin-bottom: 12px;">
+                <button id="btnTrainModel" class="btn btn-primary btn-lg" style="flex:1;" type="button" disabled>
+                  🚀 Entrenar Modelo
+                </button>
+                <button id="btnQuickDemo" class="btn btn-sm" type="button" title="Genera muestras rápidas con Cámara Virtual y entrena automáticamente">
+                  ⚡ Demo Rápida
+                </button>
+              </div>
+
+              <div style="margin-bottom: 10px;">
+                <div class="row-between" style="font-size:0.8rem; margin-bottom:5px;">
+                  <span id="trainStatusLabel" style="color:var(--text-secondary);">Captura al menos 2 clases (≥ 4 muestras c/u)</span>
+                  <span id="trainEpochLabel" style="font-family:var(--font-mono); color:var(--accent-primary);">0 / 0</span>
+                </div>
+                <div class="progress-track">
+                  <div id="trainProgressFill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div class="metrics-grid" style="margin-bottom: 10px;">
+                <div class="metric-box">
+                  <div class="metric-label">Pérdida (Loss)</div>
+                  <div id="metricLoss" class="metric-value">--</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Precisión</div>
+                  <div id="metricAcc" class="metric-value">--</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Muestras</div>
+                  <div id="metricSamples" class="metric-value">0</div>
+                </div>
+              </div>
+
+              <canvas id="trainingChart" class="chart-canvas" width="440" height="165"></canvas>
+            </div>
+          </div>
+
+          <!-- Right Column: Classes Manager -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🏷️ Clases y Muestras</h2>
+                <p class="card-subtitle">Mantén presionado <strong>"Capturar Ráfaga"</strong> o sube fotos para cada clase</p>
+              </div>
+              <div class="row">
+                <button id="btnAddClass" class="btn btn-primary btn-sm" type="button">+ Nueva Clase</button>
+                <button id="btnResetAllClasses" class="btn btn-danger btn-sm" type="button">↺ Reiniciar Todo</button>
+              </div>
+            </div>
+
+            <div id="classListContainer" class="class-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE INFERENCE (MOBILE OPTIMIZED) -->
+      <section id="view-live" class="view-panel" aria-label="Inferencia en vivo">
+        <div class="grid-trainer">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🎯 Detección en Tiempo Real</h2>
+                <p class="card-subtitle">Vista optimizada para celular con cámara frontal/trasera</p>
+              </div>
+              <div class="row">
+                <button id="btnToggleInference" class="btn btn-primary btn-sm" type="button">▶ Iniciar Detección</button>
+                <button id="btnSwitchCamLive" class="btn btn-sm" type="button">🔄 Cámara</button>
+              </div>
+            </div>
+
+            <div class="camera-stage tall" id="liveCameraStage">
+              <video id="liveVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
+              <canvas id="liveVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
+              <div id="liveCameraPlaceholder" class="camera-placeholder">
+                <div style="font-size:2.2rem;">📱</div>
+                <div>Activa la cámara o prueba con una imagen subida</div>
+                <div class="row" style="justify-content:center;">
+                  <button id="btnStartCameraLive" class="btn btn-primary" type="button">Activar Cámara</button>
+                  <button id="btnStartVirtualLive" class="btn" type="button">Cámara Virtual</button>
+                </div>
+              </div>
+
+              <!-- Live Overlay HUD -->
+              <div class="camera-hud">
+                <div id="liveReticle" class="hud-reticle"></div>
+                <div class="hud-top">
+                  <span id="liveFpsChip" class="hud-chip">0 FPS</span>
+                  <span id="liveStateChip" class="hud-chip">En espera</span>
+                </div>
+                <div class="hud-bottom">
+                  <div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Clase detectada</div>
+                    <div id="livePredLabel" class="hud-pred-label">Sin detección</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Confianza</div>
+                    <div id="livePredConf" class="hud-pred-conf">0%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="liveVirtualControls" class="hidden">
+              <div class="field-label" style="margin-top:10px;">Cambiar tarjeta de Cámara Virtual:</div>
+              <div class="virtual-cards-bar" data-virtual-bar></div>
+            </div>
+
+            <div class="row" style="margin-top:12px;">
+              <label class="btn btn-sm" style="cursor:pointer;">
+                🖼️ Probar con Foto
+                <input id="inputTestImageLive" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btnResumeCameraFromPhoto" class="btn btn-sm hidden" type="button">↩ Volver a Cámara</button>
+              <label class="toggle-wrap" style="margin-left:auto;">
+                <input id="toggleVoiceFeedback" type="checkbox" />
+                🔊 Voz / Sonido
+              </label>
+            </div>
+          </div>
+
+          <!-- Right Panel: Probabilities & Threshold -->
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📊 Confianza por Clase</h2>
+                  <p class="card-subtitle">Distribución Softmax suavizada en tiempo real</p>
+                </div>
+              </div>
+              <div id="liveProbList" class="prob-list">
+                <p style="color:var(--text-muted); font-size:0.86rem; margin:0;">
+                  Entrena o carga un modelo para ver las probabilidades en vivo.
+                </p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">⚙️ Ajustes de Detección</h2>
+              </div>
+              <div class="stack" style="gap:10px;">
+                <div>
+                  <label class="field-label" for="liveThresholdSlider">
+                    Umbral mínimo de confianza: <strong id="liveThresholdVal">75%</strong>
+                  </label>
+                  <input id="liveThresholdSlider" class="range-slider" type="range" min="40" max="98" value="75" />
+                </div>
+                <div>
+                  <label class="field-label" for="liveSmoothSlider">
+                    Suavizado temporal (estabilidad): <strong id="liveSmoothVal">35%</strong>
+                  </label>
+                  <input id="liveSmoothSlider" class="range-slider" type="range" min="0" max="80" value="35" />
+                </div>
+                <div class="divider"></div>
+                <button id="btnGoToProgramFromLive" class="btn btn-primary btn-block" type="button">
+                  🧩 Usar estas detecciones para Programar →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROGRAM WITH CAMERA -->
+      <section id="view-program" class="view-panel" aria-label="Programar con la cámara">
+        <div class="grid-program">
+          <!-- Left Column: Live Camera Input + Visual Robot Arena + Console -->
+          <div class="stack">
+            <!-- Mini Camera Sensor -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">👁️ Sensor de Cámara</h2>
+                  <p class="card-subtitle">Entrada visual en tiempo real para tu programa</p>
+                </div>
+                <button id="btnSwitchCamProgram" class="btn btn-sm" type="button">🔄 Cámara</button>
+              </div>
+
+              <div class="camera-stage" id="programCameraStage">
+                <video id="programVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
+                <canvas id="programVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
+                <div id="programCameraPlaceholder" class="camera-placeholder">
+                  <div style="font-size:1.8rem;">👁️</div>
+                  <div style="font-size:0.86rem;">Activa la cámara para disparar comandos visuales</div>
+                  <div class="row" style="justify-content:center;">
+                    <button id="btnStartCameraProgram" class="btn btn-primary btn-sm" type="button">Activar Cámara</button>
+                    <button id="btnStartVirtualProgram" class="btn btn-sm" type="button">Cámara Virtual</button>
+                  </div>
+                </div>
+                <div class="camera-hud">
+                  <div class="hud-top">
+                    <span id="progSensorBadge" class="hud-chip">Sensor apagado</span>
+                    <span id="progConfBadge" class="hud-chip">0%</span>
+                  </div>
+                  <div class="hud-bottom" style="padding:7px 10px;">
+                    <span id="progDetectedName" style="font-weight:700; font-size:0.9rem;">Esperando visión...</span>
+                    <span id="progMappedPreview" style="font-size:0.78rem; color:var(--accent-primary);">Sin comando</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="programVirtualControls" class="hidden">
+                <div class="field-label" style="margin-top:8px;">Mostrar tarjeta a la cámara:</div>
+                <div class="virtual-cards-bar" data-virtual-bar></div>
+              </div>
+
+              <div class="hold-progress-wrap">
+                <div class="row-between" style="font-size:0.76rem; color:var(--text-muted); margin-bottom:4px;">
+                  <span>Confirmación de gesto (anti-rebotes)</span>
+                  <span id="holdDelayLabel">600 ms</span>
+                </div>
+                <div class="progress-track">
+                  <div id="gestureHoldFill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <button id="btnReactiveMode" class="btn btn-primary btn-sm" style="flex:1;" type="button">
+                  ⚡ Activar Control en Vivo
+                </button>
+                <button id="btnRecordWithCam" class="btn btn-sm" style="flex:1;" type="button">
+                  ⏺️ Grabar Bloques con Cámara
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive 2D Robot/Agent Simulator -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🤖 Escenario Interactivo</h2>
+                  <p class="card-subtitle">El robot responde a tu programa y a la cámara</p>
+                </div>
+                <button id="btnResetArena" class="btn btn-sm" type="button">↺ Reiniciar</button>
+              </div>
+
+              <div class="arena-wrap">
+                <canvas id="robotArenaCanvas" class="arena-canvas" width="420" height="420"></canvas>
+              </div>
+
+              <div class="bot-status-bar">
+                <div class="metric-box">
+                  <div class="metric-label">Posición</div>
+                  <div id="botPosVal" class="metric-value">(3, 3)</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Dirección</div>
+                  <div id="botDirVal" class="metric-value">Norte ↑</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Estado</div>
+                  <div id="botStateVal" class="metric-value" style="font-size:0.86rem;">LISTO</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Contador</div>
+                  <div id="botCounterVal" class="metric-value">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Execution Console -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">💻 Consola de Ejecución</h2>
+                <div class="row">
+                  <button id="btnCopyConsole" class="btn btn-sm" type="button">📋 Copiar</button>
+                  <button id="btnClearConsole" class="btn btn-sm" type="button">🧹 Limpiar</button>
+                </div>
+              </div>
+              <div id="executionConsole" class="console-box" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Class->Command Mapping + Visual Block Sequencer -->
+          <div class="stack">
+            <!-- Mapping: Camera Classes -> Commands -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🎛️ Mapa: Clase de Cámara → Acción</h2>
+                  <p class="card-subtitle">Define qué comando dispara cada gesto, objeto o tarjeta detectada</p>
+                </div>
+                <div style="min-width:140px;">
+                  <label class="field-label" for="holdMsSlider" style="margin-bottom:2px;">Tiempo sostener: <span id="holdMsText">600ms</span></label>
+                  <input id="holdMsSlider" class="range-slider" type="range" min="250" max="1500" step="50" value="600" />
+                </div>
+              </div>
+              <div id="classMappingList" class="stack" style="gap:8px;"></div>
+            </div>
+
+            <!-- Visual Block Program Builder -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">🧩 Secuencia Visual de Programa</h2>
+                  <p class="card-subtitle">Arma bloques manualmente o grábalos mostrando gestos a la cámara</p>
+                </div>
+                <div class="row">
+                  <select id="presetProgramSelect" class="select" style="width:auto; min-height:34px; font-size:0.8rem;" aria-label="Cargar programa de ejemplo">
+                    <option value="">✨ Cargar ejemplo...</option>
+                    <option value="square">Patrulla Cuadrada (Repetir)</option>
+                    <option value="camera_wait">Esperar Señal de Cámara</option>
+                    <option value="interactive_loop">Bucle Interactivo con Cámara</option>
+                  </select>
+                  <button id="btnClearProgram" class="btn btn-danger btn-sm" type="button">🗑️ Vaciar</button>
+                </div>
+              </div>
+
+              <!-- Block Palette -->
+              <div class="field-label">Agregar bloque al programa:</div>
+              <div class="block-palette" id="blockPalette" style="margin-bottom:12px;">
+                <button class="palette-chip" data-add-block="forward" type="button">⬆️ Avanzar</button>
+                <button class="palette-chip" data-add-block="backward" type="button">⬇️ Retroceder</button>
+                <button class="palette-chip" data-add-block="turn_left" type="button">↩️ Girar Izq</button>
+                <button class="palette-chip" data-add-block="turn_right" type="button">↪️ Girar Der</button>
+                <button class="palette-chip" data-add-block="repeat_start" type="button">🔁 Repetir N veces</button>
+                <button class="palette-chip" data-add-block="repeat_end" type="button">🔚 Fin Repetir</button>
+                <button class="palette-chip" data-add-block="wait_class" type="button">👁️ Esperar Clase</button>
+                <button class="palette-chip" data-add-block="if_class" type="button">❓ Si Cámara =</button>
+                <button class="palette-chip" data-add-block="print" type="button">💬 Imprimir</button>
+                <button class="palette-chip" data-add-block="set_state" type="button">🚦 Cambiar Estado</button>
+                <button class="palette-chip" data-add-block="inc_counter" type="button">➕ Sumar Contador</button>
+                <button class="palette-chip" data-add-block="beep" type="button">🔔 Sonido</button>
+                <button class="palette-chip" data-add-block="wait_ms" type="button">⏱️ Pausa (ms)</button>
+              </div>
+
+              <!-- Execution Controls -->
+              <div class="row" style="margin-bottom:12px;">
+                <button id="btnRunProgram" class="btn btn-success" type="button">▶ Ejecutar</button>
+                <button id="btnStepProgram" class="btn" type="button">⏭ Paso a paso</button>
+                <button id="btnLoopProgram" class="btn btn-warning" type="button">🔁 En Bucle</button>
+                <button id="btnStopProgram" class="btn btn-danger" type="button" disabled>⏹ Detener</button>
+              </div>
+
+              <!-- Program Block List -->
+              <div id="programBlocksContainer" class="program-blocks"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MODEL PERSISTENCE & MOBILE GUIDE -->
+      <section id="view-model" class="view-panel" aria-label="Guardar modelo y uso móvil">
+        <div class="grid-2">
+          <!-- Save / Export / Import Model -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">💾 Guardar, Exportar y Cargar Modelo</h2>
+                <p class="card-subtitle">Conserva tu red entrenada, clases y programa visual sin perderlos al recargar</p>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="metric-box" style="text-align:left; padding:12px;">
+                <div class="metric-label">Estado del almacenamiento local (IndexedDB)</div>
+                <div id="storageStatusText" style="font-size:0.88rem; margin-top:4px; color:var(--text-secondary);">
+                  Verificando modelos guardados en este dispositivo...
+                </div>
+              </div>
+
+              <div class="row">
+                <button id="btnSaveLocal" class="btn btn-primary" style="flex:1;" type="button">
+                  💾 Guardar en Navegador
+                </button>
+                <button id="btnLoadLocal" class="btn" style="flex:1;" type="button">
+                  📂 Restaurar Guardado
+                </button>
+              </div>
+
+              <div class="divider"></div>
+
+              <div>
+                <h3 style="margin:0 0 6px; font-size:0.94rem;">📦 Archivo Portable (.json)</h3>
+                <p class="card-subtitle" style="margin-bottom:10px;">
+                  Exporta los pesos de la red neuronal + clases + bloques de programación en un único archivo para abrirlo en tu celular u otra PC.
+                </p>
+                <div class="row">
+                  <button id="btnExportModel" class="btn btn-success" style="flex:1;" type="button">
+                    ⬇️ Exportar Modelo (.json)
+                  </button>
+                  <label class="btn" style="flex:1; cursor:pointer;">
+                    ⬆️ Importar Modelo (.json)
+                    <input id="inputImportModel" type="file" accept=".json,application/json" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <button id="btnDeleteLocal" class="btn btn-danger btn-sm" type="button">
+                🗑️ Borrar modelo guardado del navegador
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Deployment & HTTPS Info -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">📱 Abrir en tu Celular (HTTPS)</h2>
+                <p class="card-subtitle">Diagnóstico de conexión y publicación lista para móvil</p>
+              </div>
+            </div>
+
+            <div class="stack" style="font-size:0.86rem; color:var(--text-secondary);">
+              <div class="metric-box" style="text-align:left; padding:12px;">
+                <div class="metric-label">Diagnóstico del entorno actual</div>
+                <div id="envDiagnostics" style="margin-top:6px; font-family:var(--font-mono); font-size:0.78rem; line-height:1.6;"></div>
+              </div>
+
+              <div>
+                <strong style="color:var(--text-primary);">1. Publicación recomendada (HTTPS automático gratis):</strong>
+                <ul style="margin:6px 0 0 18px; padding:0; line-height:1.6;">
+                  <li><strong>Vercel:</strong> sube esta carpeta o ejecuta <code>npx vercel --prod</code> (usa <code>vercel.json</code>).</li>
+                  <li><strong>Netlify:</strong> arrastra la carpeta en Netlify Drop o conecta Git (usa <code>netlify.toml</code>).</li>
+                  <li><strong>Render / Docker:</strong> incluye <code>render.yaml</code> y <code>Dockerfile</code> con Nginx.</li>
+                </ul>
+              </div>
+
+              <div>
+                <strong style="color:var(--text-primary);">2. Probar en el celular desde la red Wi-Fi local:</strong>
+                <p style="margin:6px 0 0;">
+                  Ejecuta <code>python scripts/dev_server.py --https</code> para levantar un servidor HTTPS local y abre la URL IP de tu computadora en Chrome (Android) o Safari (iOS).
+                </p>
+              </div>
+
+              <div>
+                <strong style="color:var(--text-primary);">3. Consejos para mejor precisión en móvil:</strong>
+                <ul style="margin:6px 0 0 18px; padding:0; line-height:1.6;">
+                  <li>Captura <strong>15 a 30 muestras</strong> por clase moviendo ligeramente el objeto/mano.</li>
+                  <li>Crea una clase <strong>"Fondo / Neutro"</strong> sin gestos para evitar falsos disparos al programar.</li>
+                  <li>Usa el botón <strong>🔄 Cámara</strong> para alternar entre cámara trasera y frontal.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+      <button class="bottom-nav-btn active" data-tab="train" type="button">
+        <span class="nav-icon">📸</span>
+        <span>Entrenar</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="live" type="button">
+        <span class="nav-icon">🎯</span>
+        <span>Detectar</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="program" type="button">
+        <span class="nav-icon">🧩</span>
+        <span>Programar</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="model" type="button">
+        <span class="nav-icon">💾</span>
+        <span>Modelo</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- TensorFlow.js (MobileNet v2 loaded directly from Google Cloud Storage inside visionEngine.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" crossorigin="anonymous"></script>
+  <script type="module" src="./src/js/main.js"></script>
+</body>
+</html>
