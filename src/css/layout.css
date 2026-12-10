@@ -188,7 +188,7 @@
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-subtle);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .bottom-nav-btn {
@@ -266,5 +266,11 @@
   }
   .grid-program {
     grid-template-columns: 420px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1180px) {
+  .grid-trainer.grid-count {
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
   }
 }

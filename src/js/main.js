@@ -10,6 +10,7 @@ import { visionEngine } from './ml/visionEngine.js';
 import { initTrainerView } from './studio/trainerView.js';
 import { initLiveView } from './studio/liveView.js';
 import { initProgramView } from './studio/programView.js';
+import { initCountView } from './studio/countView.js';
 
 // --- Toast Utility ---
 const toastContainer = document.getElementById('toastContainer');
@@ -30,6 +31,7 @@ const navButtons = Array.from(document.querySelectorAll('[data-tab]'));
 const viewPanels = {
   train: document.getElementById('view-train'),
   live: document.getElementById('view-live'),
+  count: document.getElementById('view-count'),
   program: document.getElementById('view-program'),
   model: document.getElementById('view-model'),
 };
@@ -385,6 +387,7 @@ function renderEnvDiagnostics() {
 initTrainerView({ showToast, onModelSaved: refreshStorageStatus });
 initLiveView({ showToast, switchTab, startInferenceLoop, stopInferenceLoop });
 initProgramView({ showToast, startInferenceLoop });
+initCountView({ showToast });
 renderVirtualCardBars();
 renderEnvDiagnostics();
 

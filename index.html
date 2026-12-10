@@ -29,6 +29,7 @@
         <nav class="desktop-nav" aria-label="Navegación principal">
           <button class="nav-tab active" data-tab="train" type="button">📸 Entrenar</button>
           <button class="nav-tab" data-tab="live" type="button">🎯 Detectar</button>
+          <button class="nav-tab" data-tab="count" type="button">👥 Contar</button>
           <button class="nav-tab" data-tab="program" type="button">🧩 Programar</button>
           <button class="nav-tab" data-tab="model" type="button">💾 Modelo &amp; Móvil</button>
         </nav>
@@ -286,6 +287,159 @@
                 <button id="btnGoToProgramFromLive" class="btn btn-primary btn-block" type="button">
                   🧩 Usar estas detecciones para Programar →
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PEOPLE COUNTING (YOLO11n + TRACKING) -->
+      <section id="view-count" class="view-panel" aria-label="Conteo de personas">
+        <div class="grid-trainer grid-count">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">👥 Conteo de Personas</h2>
+                <p class="card-subtitle">Detección YOLO11n + seguimiento para contar personas distintas</p>
+              </div>
+              <span id="countModelPill" class="pill warn">
+                <span class="pill-dot"></span>
+                <span id="countModelText">Modelo sin cargar</span>
+              </span>
+            </div>
+
+            <div class="row" style="margin-bottom:12px;">
+              <button id="btnCountCamera" class="btn btn-primary btn-sm" type="button">📷 Cámara en vivo</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                🎞️ Subir video
+                <input id="inputCountVideo" type="file" accept="video/*" class="hidden" />
+              </label>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                🖼️ Subir imagen
+                <input id="inputCountImage" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btnCountSwitchCam" class="btn btn-sm hidden" type="button">🔄 Cámara</button>
+              <button id="btnCountStop" class="btn btn-danger btn-sm hidden" type="button">⏹ Detener</button>
+            </div>
+
+            <div class="camera-stage tall count-stage">
+              <canvas id="countCanvas" class="count-canvas hidden"></canvas>
+              <div id="countPlaceholder" class="camera-placeholder">
+                <div style="font-size:2.2rem;">👥</div>
+                <div>Elige una fuente: cámara en vivo, un video o una imagen</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">
+                  La primera vez se descarga el modelo YOLO11n (~10 MB); luego queda en caché.
+                </div>
+              </div>
+              <div class="count-offscreen" aria-hidden="true">
+                <video id="countCamVideo" autoplay playsinline muted></video>
+                <video id="countFileVideo" playsinline muted preload="auto"></video>
+              </div>
+              <div class="camera-hud">
+                <div class="hud-top">
+                  <span id="countFpsChip" class="hud-chip">0 FPS</span>
+                  <span id="countStateChip" class="hud-chip">En espera</span>
+                </div>
+                <div class="hud-bottom">
+                  <div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">En escena</div>
+                    <div id="countHudInScene" class="hud-pred-label">0</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Personas distintas</div>
+                    <div id="countHudUnique" class="hud-pred-conf">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="countProgressWrap" class="count-progress hidden">
+              <div class="count-progress-bar"><div id="countProgressFill"></div></div>
+              <span id="countProgressText">0%</span>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">📈 Resultados</h2>
+                  <p id="countSourceLabel" class="card-subtitle">Sin fuente activa</p>
+                </div>
+              </div>
+              <div class="metrics-grid" style="margin-bottom:10px;">
+                <div class="metric-box">
+                  <div class="metric-label">Distintas</div>
+                  <div id="countMetricUnique" class="metric-value">0</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">En escena</div>
+                  <div id="countMetricInScene" class="metric-value">0</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Máx. simultáneo</div>
+                  <div id="countMetricMax" class="metric-value">0</div>
+                </div>
+              </div>
+              <canvas id="countChart" class="chart-canvas"></canvas>
+              <div class="row" style="margin-top:10px;">
+                <button id="btnCountReset" class="btn btn-sm" type="button">↺ Reiniciar conteo</button>
+                <button id="btnCountCsv" class="btn btn-sm" type="button" disabled>⬇ Descargar CSV</button>
+                <span id="countFramesInfo" style="margin-left:auto; font-size:0.78rem; color:var(--text-muted);">0 cuadros</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">⚙️ Ajustes del Detector</h2>
+              </div>
+              <div class="stack" style="gap:10px;">
+                <div>
+                  <label class="field-label" for="countConfSlider">
+                    Confianza mínima: <strong id="countConfVal">45%</strong>
+                  </label>
+                  <input id="countConfSlider" class="range-slider" type="range" min="15" max="90" value="45" />
+                </div>
+                <div>
+                  <label class="field-label" for="countIouSlider">
+                    Solapamiento NMS (IoU): <strong id="countIouVal">45%</strong>
+                  </label>
+                  <input id="countIouSlider" class="range-slider" type="range" min="20" max="80" value="45" />
+                </div>
+                <div class="grid-2" style="gap:10px;">
+                  <div>
+                    <label class="field-label" for="countInputSize">Resolución de entrada</label>
+                    <select id="countInputSize" class="select">
+                      <option value="320">320 px (rápido)</option>
+                      <option value="480">480 px</option>
+                      <option value="640" selected>640 px (preciso)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="countSampleFps">Muestreo de video</label>
+                    <select id="countSampleFps" class="select">
+                      <option value="5">5 cuadros/s</option>
+                      <option value="10" selected>10 cuadros/s</option>
+                      <option value="15">15 cuadros/s</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="countMinHits">
+                    Cuadros para confirmar una persona: <strong id="countMinHitsVal">3</strong>
+                  </label>
+                  <input id="countMinHits" class="range-slider" type="range" min="1" max="8" value="3" />
+                </div>
+                <div>
+                  <label class="field-label" for="countMaxAge">
+                    Tiempo de memoria al desaparecer: <strong id="countMaxAgeVal">2.0 s</strong>
+                  </label>
+                  <input id="countMaxAge" class="range-slider" type="range" min="5" max="60" value="20" />
+                </div>
+                <p style="font-size:0.78rem; color:var(--text-muted); margin:0; line-height:1.5;">
+                  Una persona se cuenta una sola vez cuando se le asigna un ID estable. Si sale de cuadro
+                  más tiempo que la "memoria" y vuelve, se contará como nueva.
+                </p>
               </div>
             </div>
           </div>
@@ -579,6 +733,10 @@
       <button class="bottom-nav-btn" data-tab="live" type="button">
         <span class="nav-icon">🎯</span>
         <span>Detectar</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="count" type="button">
+        <span class="nav-icon">👥</span>
+        <span>Contar</span>
       </button>
       <button class="bottom-nav-btn" data-tab="program" type="button">
         <span class="nav-icon">🧩</span>

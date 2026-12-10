@@ -5,6 +5,7 @@
 1. **Capturar imágenes con cámara y entrenar una red neuronal profunda** (Transfer Learning en tiempo real usando **TensorFlow.js + MobileNet v2**).
 2. **Abrirla desde el celular** con soporte para cámara frontal/trasera, selector de dispositivos, subida de imágenes y cámara virtual de pruebas.
 3. **Programar con la cámara**, asignando gestos, objetos o tarjetas visuales detectadas en vivo a comandos y bloques de programación ejecutables en un escenario interactivo con consola en tiempo real.
+4. **Contar personas distintas** en una imagen, un video subido o la cámara en vivo, con el detector **YOLO11n** (ONNX Runtime Web) y un rastreador multi-persona que asigna un ID estable a cada persona.
 
 ---
 
@@ -135,6 +136,20 @@ Coloca un proxy inverso con TLS (Caddy, Traefik o Nginx + Let's Encrypt) delante
 1. Cambia a **🎯 Detectar** y pulsa **▶ Iniciar Detección**.
 2. El HUD sobre el video muestra la clase detectada, nivel de confianza, FPS y barras Softmax en vivo.
 3. Ajusta el **umbral de confianza**, el **suavizado temporal**, activa **🔊 Voz / Sonido** o prueba una imagen estática con **🖼️ Probar con Foto**.
+
+### Paso 2b: Contar Personas (Pestaña `👥 Contar`)
+Esta pestaña no necesita entrenamiento: usa **YOLO11n** preentrenado en COCO (clase `person`), servido desde `assets/models/yolo11n.onnx` (~10 MB, archivo oficial de Ultralytics) y ejecutado con **ONNX Runtime Web** (WebGPU si el navegador lo soporta, si no WASM).
+
+1. Elige una fuente: **📷 Cámara en vivo**, **🎞️ Subir video** o **🖼️ Subir imagen**.
+2. **Imagen:** el conteo es el número de personas detectadas.
+3. **Video / cámara:** cada detección se asocia entre cuadros con un rastreador tipo ByteTrack (IoU + velocidad, más distancia entre centros si la persona se mueve rápido). Una persona se cuenta **una sola vez**, cuando su pista se confirma tras N cuadros; así los falsos positivos de un cuadro no inflan el conteo.
+   - El video se recorre por búsqueda a una tasa fija (5/10/15 cuadros/s), así que el resultado no depende de la velocidad del equipo.
+   - Métricas: **personas distintas**, **en escena** y **máximo simultáneo**, con gráfica en el tiempo y exportación a **CSV**.
+4. Ajustes: confianza mínima, IoU de NMS, resolución de entrada (320/480/640), cuadros para confirmar y memoria al desaparecer.
+
+**Limitaciones:** si una persona sale de cuadro (o queda oculta) más tiempo que la memoria configurada y vuelve, se cuenta de nuevo (no hay re-identificación por apariencia). En multitudes muy densas el detector pierde personas muy tapadas.
+
+**Licencia del modelo:** YOLO11 de Ultralytics se distribuye bajo **AGPL-3.0**; si publicas la app, su código también debe ser abierto (o usar una licencia comercial de Ultralytics).
 
 ### Paso 3: Programar con la Cámara (Pestaña `🧩 Programar`)
 Tienes **tres formas** de programar usando visión por computadora:
