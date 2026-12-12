@@ -1,0 +1,34 @@
+{
+  "title": "Rediseño mobile — Detectar y Entrenar",
+  "brief": "Mejorar el diseño visual de la app \"Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026\" y hacerlo fácil de usar en el celular. Pantalla principal: Detectar (conteo de peatones con YOLO11n, la demo). Secundaria: Entrenar. Colores corporativos de la Universidad César Vallejo (ver design/ucv-brand.md).",
+  "artboards": [
+    {
+      "file": "01-camara-inmersiva.html",
+      "title": "Cámara inmersiva",
+      "tradeoff": "Máximo impacto de demo y control con el pulgar; los ajustes y la gráfica quedan escondidos en una hoja inferior",
+      "width": 900,
+      "height": 940
+    },
+    {
+      "file": "02-tarjetas-con-presets.html",
+      "title": "Tarjetas con presets",
+      "tradeoff": "Lo más cercano a la app actual y lo más simple de implementar; 3 modos reemplazan 6 sliders, pero la cámara se ve más chica",
+      "width": 900,
+      "height": 940
+    },
+    {
+      "file": "03-asistente-guiado.html",
+      "title": "Asistente guiado",
+      "tradeoff": "Lo más fácil para quien la usa por primera vez; agrega un paso extra y requiere más cambios en el flujo de la app",
+      "width": 900,
+      "height": 940
+    },
+    {
+      "file": "04-precarga-ucv.html",
+      "title": "Precarga con logo UCV",
+      "tradeoff": "Común a las 3 direcciones: presenta la marca UCV mientras bajan los modelos (~11 MB la primera vez); suma una pantalla antes de usar la app",
+      "width": 900,
+      "height": 940
+    }
+  ]
+}

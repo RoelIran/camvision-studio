@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>01 · Cámara inmersiva — Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</title>
+<style>
+:root{--bg-base:#ededed;--bg-surface:#ffffff;--bg-elevated:#f4f4f4;--bg-card:#ffffff;--bg-glass:rgba(255,255,255,.88);--border-subtle:rgba(36,54,89,.12);--border-strong:rgba(36,54,89,.24);--accent-primary:#002b9d;--accent-secondary:#007fff;--success:#166534;--success-bg:rgba(21,128,61,.10);--warning:#92400e;--warning-bg:rgba(180,83,9,.10);--danger:#b91c1c;--danger-bg:rgba(185,28,28,.10);--text-primary:#243659;--text-secondary:#4d628a;--text-muted:#4d628a;--font-sans:Arial,"Helvetica Neue",Helvetica,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-pill:9999px;--shadow-md:0 8px 24px rgba(0,43,157,.10);--shadow-lg:0 16px 40px rgba(0,18,46,.25);--ease:cubic-bezier(.22,1,.36,1);--accent-gradient:#e30512;--accent-glow:0 7px 20px rgba(227,5,18,.22);--info-bg:rgba(0,43,157,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f8;color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.5;padding:28px;display:flex;gap:40px;justify-content:center}
+figure{margin:0}
+figcaption{color:#243659;font-size:13px;text-align:center;margin-top:10px}
+.phone{width:390px;height:844px;border-radius:44px;border:10px solid #0b1730;background:var(--bg-base);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.mono{font-family:var(--font-mono)}
+/* full-bleed stage */
+.stage{position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#f3f6fa,#d9e1ec 70%)}
+.stage svg{width:100%;height:100%;display:block}
+.topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.glass{background:var(--bg-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border-subtle)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--radius-pill);font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.live .dot{background:var(--danger);animation:pulse 1.4s var(--ease) infinite}
+@keyframes pulse{50%{opacity:.35}}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;border:1px solid var(--border-subtle)}
+.counter{position:absolute;top:74px;left:14px;right:14px;border-radius:var(--radius-xl);padding:14px 18px;display:flex;align-items:flex-end;justify-content:space-between}
+.big{font:800 56px/1 var(--font-mono);letter-spacing:-.02em}
+.counter small{display:block;color:var(--text-secondary);font-size:13px;font-weight:600;margin-top:4px}
+.now{text-align:right}
+.now b{font:700 26px/1 var(--font-mono);color:var(--accent-primary)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:26px 26px 0 0;padding:10px 16px 20px;background:var(--bg-surface);border-top:1px solid var(--border-strong)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--border-strong);margin:0 auto 12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg-elevated);padding:5px;border-radius:var(--radius-md)}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:14px;color:var(--text-secondary)}
+.seg button[aria-pressed=true]{background:var(--bg-surface);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--border-strong)}
+.cta{display:flex;gap:10px;margin-top:12px}
+.primary{flex:1;min-height:56px;border:0;border-radius:var(--radius-lg);background:var(--accent-gradient);box-shadow:var(--accent-glow);font-size:17px;font-weight:700}
+.stop{min-height:56px;padding:0 18px;border-radius:var(--radius-lg);border:1px solid rgba(239,68,68,.5);background:rgba(239,68,68,.14);color:var(--text-primary);font-weight:700;font-size:15px}
+.peek{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);color:var(--text-secondary);font-size:14px}
+.peek b{color:var(--text-primary)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:72px;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,26,102,.96);border-top:1px solid var(--border-subtle)}
+.tabbar button{border:0;background:none;font-size:12px;font-weight:600;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabbar button span{font-size:20px}
+.tabbar button[aria-current=page]{color:var(--text-primary)}
+.tabbar button[aria-current=page]::before{content:"";position:absolute;top:0;width:48px;height:3px;border-radius:0 0 4px 4px;background:var(--accent-gradient)}
+/* train */
+.train-stage{position:absolute;top:0;left:0;right:0;height:430px}
+.classes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cls{flex:0 0 auto;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--border-strong);background:var(--bg-elevated);font-weight:600;font-size:14px}
+.cls i{width:10px;height:10px;border-radius:50%}
+.cls[aria-pressed=true]{border-color:var(--accent-primary);box-shadow:0 0 0 1px var(--accent-primary) inset}
+.cls em{font-style:normal;color:var(--text-muted);font-family:var(--font-mono);font-size:12px}
+.shutter{display:flex;align-items:center;gap:16px;margin:16px 0 6px}
+.shutter button.hold{width:84px;height:84px;border-radius:50%;border:4px solid var(--text-primary);background:var(--accent-gradient);box-shadow:var(--accent-glow);font-size:13px;font-weight:700;flex:0 0 auto}
+.shutter p{margin:0;color:var(--text-secondary);font-size:14px}
+.thumbs{display:flex;gap:6px;margin-top:10px}
+.thumbs span{width:40px;height:40px;border-radius:9px;background:linear-gradient(135deg,#dfe6f0,#b8c4d6);border:1px solid var(--border-subtle)}
+.trainrow{display:flex;gap:10px;margin-top:14px}
+.ghost{min-height:48px;padding:0 14px;border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--bg-elevated);font-weight:600;font-size:14px}
+@media (prefers-reduced-motion:reduce){.live .dot{animation:none}}
+
+/* Tema claro UCV */
+body{background:#d6d9de}
+.phone{background-image:none}
+.tabbar{background:rgba(255,255,255,.96)}
+.primary,.hold,.sources button[aria-pressed=true],.clsrow button,.btns .primary,.btn-primary{color:#fff}
+.card,.tile{box-shadow:0 10px 24px rgba(0,43,157,.08)}
+
+/* Íconos de línea (estilo Lucide, ISC) */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page] .ico{color:#e30512}
+.tile .ic{color:var(--accent-primary)}
+.tile.rec .ic{color:#fff}
+.phone svg.ico{width:1.15em;height:1.15em;display:inline-block}
+.tile .go svg.ico{width:22px;height:22px}
+
+/* Escena de cámara clara */
+.glass,.cam .badge,.progress{box-shadow:0 6px 18px rgba(0,43,157,.14)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-switch" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol></defs></svg>
+<main style="display:flex;gap:40px">
+<figure>
+<section class="phone" aria-label="Pantalla Detectar">
+  <div class="stage" role="img" aria-label="Vista de cámara con 3 peatones detectados, cada uno con un recuadro de color y su número">
+    <svg viewBox="0 0 370 824" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f8"/><stop offset="1" stop-color="#d9e1ec"/></linearGradient></defs>
+      <rect width="370" height="824" fill="url(#f)"/>
+      <rect y="520" width="370" height="304" fill="#c9d3e1"/>
+      <g fill="#8d9bb3"><circle cx="85" cy="300" r="26"/><rect x="52" y="330" width="66" height="170" rx="28"/>
+      <circle cx="190" cy="270" r="30"/><rect x="152" y="304" width="76" height="200" rx="32"/>
+      <circle cx="296" cy="320" r="22"/><rect x="268" y="346" width="56" height="150" rx="24"/></g>
+      <g fill="none" stroke-width="3"><rect x="44" y="266" width="82" height="242" rx="6" stroke="#002b9d"/><rect x="144" y="232" width="92" height="280" rx="6" stroke="#0f766e"/><rect x="262" y="290" width="68" height="212" rx="6" stroke="#e30512"/></g>
+      <g font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#ffffff">
+        <rect x="44" y="248" width="58" height="18" fill="#002b9d"/><text x="50" y="261">#4 · 91%</text>
+        <rect x="144" y="214" width="58" height="18" fill="#0f766e"/><text x="150" y="227">#7 · 88%</text>
+        <rect x="262" y="272" width="58" height="18" fill="#e30512"/><text x="268" y="285">#9 · 76%</text></g>
+    </svg>
+  </div>
+  <div class="topbar">
+    <span class="chip glass live"><span class="dot"></span>En vivo · 14 FPS</span>
+    <div style="display:flex;gap:8px"><button class="iconbtn glass" aria-label="Cambiar a cámara frontal"><svg class="ico" aria-hidden="true"><use href="#i-switch"/></svg></button><button class="iconbtn glass" aria-label="Ajustes de detección"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
+  </div>
+  <div class="counter glass" role="status" aria-live="polite">
+    <div><span class="big">12</span><small>peatones distintos</small></div>
+    <div class="now"><b>3</b><small>ahora en cámara</small></div>
+  </div>
+  <div class="sheet" style="bottom:72px">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="seg" role="group" aria-label="Fuente">
+      <button aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg> Cámara</button><button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg> Video</button><button aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg> Foto</button>
+    </div>
+    <div class="cta"><button class="primary"><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg> Pausar conteo</button><button class="stop"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg> Reiniciar</button></div>
+    <div class="peek"><span>Máx. a la vez <b class="mono">5</b> · 1.240 cuadros</span><span>Resultados <svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></span></div>
+  </div>
+  <nav class="tabbar" aria-label="Navegación"><button aria-current="page"><span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>Detectar</button><button><span><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>Entrenar</button></nav>
+</section>
+<figcaption>Detectar: la cámara ocupa toda la pantalla y el conteo flota arriba</figcaption>
+</figure>
+
+<figure>
+<section class="phone" aria-label="Pantalla Entrenar">
+  <div class="stage train-stage" role="img" aria-label="Vista de cámara mostrando una mano abierta">
+    <svg viewBox="0 0 370 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="370" height="430" fill="#e3e9f2"/><g fill="#8d9bb3"><rect x="150" y="150" width="70" height="150" rx="30"/><rect x="140" y="90" width="16" height="80" rx="8"/><rect x="162" y="70" width="16" height="90" rx="8"/><rect x="184" y="68" width="16" height="92" rx="8"/><rect x="206" y="80" width="16" height="84" rx="8"/><rect x="226" y="150" width="16" height="60" rx="8" transform="rotate(30 234 180)"/></g><rect x="110" y="56" width="150" height="270" rx="16" fill="none" stroke="#002b9d" stroke-width="3" stroke-dasharray="10 8"/></svg>
+  </div>
+  <div class="topbar"><span class="chip glass"><span class="dot"></span>MobileNet v2 listo</span><button class="iconbtn glass" aria-label="Cambiar cámara"><svg class="ico" aria-hidden="true"><use href="#i-switch"/></svg></button></div>
+  <div class="sheet" style="top:400px;bottom:72px">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="classes" role="group" aria-label="Clase activa">
+      <button class="cls" aria-pressed="true"><i style="background:#0dc2f2"></i>Mano abierta <em>24</em></button>
+      <button class="cls" aria-pressed="false"><i style="background:#002b9d"></i>Puño <em>18</em></button>
+      <button class="cls" aria-pressed="false"><i style="background:#ff5a5f"></i>Fondo <em>0</em></button>
+      <button class="cls" aria-label="Nueva clase"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+    <div class="shutter"><button class="hold">Mantener</button><p><b>Mano abierta</b><br />Mantén presionado para capturar ~8 fotos por segundo.</p></div>
+    <div class="thumbs" aria-label="Últimas muestras"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="trainrow"><button class="primary" style="min-height:48px;font-size:15px"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg> Entrenar modelo</button><button class="ghost"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg> Subir</button></div>
+    <p style="margin:8px 0 0;color:var(--warning);font-size:13px"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> “Fondo” necesita al menos 2 fotos para entrenar.</p>
+  </div>
+  <nav class="tabbar" aria-label="Navegación"><button><span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>Detectar</button><button aria-current="page"><span><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>Entrenar</button></nav>
+</section>
+<figcaption>Entrenar: un solo botón de disparo, como una cámara de fotos</figcaption>
+</figure>
+</main>
+</body>
+</html>

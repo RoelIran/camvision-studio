@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CamVision Studio — Sistema de diseño</title>
+<style>
+:root{--bg-base:#070b14;--bg-surface:#0f172a;--bg-elevated:#162036;--bg-card:rgba(15,23,42,.88);--bg-glass:rgba(15,23,42,.72);--border-subtle:rgba(148,163,184,.16);--border-strong:rgba(148,163,184,.3);--accent-primary:#38bdf8;--accent-secondary:#818cf8;--accent-gradient:linear-gradient(135deg,#0ea5e9 0%,#6366f1 55%,#a855f7 100%);--accent-glow:0 0 24px rgba(56,189,248,.25);--success:#22c55e;--success-bg:rgba(34,197,94,.14);--warning:#f59e0b;--warning-bg:rgba(245,158,11,.14);--danger:#ef4444;--danger-bg:rgba(239,68,68,.14);--info:#38bdf8;--info-bg:rgba(56,189,248,.14);--text-primary:#f8fafc;--text-secondary:#cbd5e1;--text-muted:#94a3b8;--font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--font-mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Menlo,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:18px;--radius-xl:24px;--radius-pill:9999px;--shadow-sm:0 2px 8px rgba(0,0,0,.25);--shadow-md:0 8px 24px rgba(0,0,0,.35);--shadow-lg:0 16px 40px rgba(0,0,0,.5);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-base);color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.5;padding:40px;width:1440px}
+h1{margin:0 0 6px;font-size:28px}
+h2{font-size:16px;color:var(--text-secondary);margin:36px 0 14px;text-transform:uppercase;letter-spacing:.08em}
+.muted{color:var(--text-muted)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.sw{border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-surface)}
+.sw div{height:64px}
+.sw p{margin:0;padding:8px 10px;font:12px/1.4 var(--font-mono)}
+.sw p span{display:block;color:var(--text-muted)}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.radius div{width:96px;height:64px;background:var(--bg-elevated);border:1px solid var(--border-strong)}
+.shadow div{width:160px;height:80px;background:var(--bg-elevated);border-radius:var(--radius-md)}
+.card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:18px;width:340px}
+.card h3{margin:0;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--text-primary);font:600 14px var(--font-sans)}
+.btn-primary{background:var(--accent-gradient);border:0;box-shadow:var(--accent-glow)}
+.btn:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--radius-pill);font-size:12px;font-weight:600}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{background:var(--success-bg);color:var(--success)}.warn{background:var(--warning-bg);color:var(--warning)}.info{background:var(--info-bg);color:var(--info)}.err{background:var(--danger-bg);color:var(--danger)}
+.metric{background:var(--bg-elevated);border-radius:var(--radius-md);padding:10px 14px;min-width:120px}
+.metric small{color:var(--text-muted);font-size:12px}.metric b{display:block;font:700 24px var(--font-mono)}
+.move{width:56px;height:56px;border-radius:var(--radius-md);background:var(--accent-gradient);animation:slide 1.6s var(--ease) infinite alternate}
+@keyframes slide{to{transform:translateX(180px)}}
+@media (prefers-reduced-motion:reduce){.move{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>CamVision Studio — Sistema de diseño</h1><p class="muted">Tokens sincronizados desde <code>src/css/tokens.css</code>. Tema oscuro de estudio.</p></header>
+<main>
+<h2>Superficies</h2>
+<div class="grid">
+<div class="sw"><div style="background:#070b14"></div><p>--bg-base<span>#070b14</span></p></div>
+<div class="sw"><div style="background:#0f172a"></div><p>--bg-surface<span>#0f172a</span></p></div>
+<div class="sw"><div style="background:#162036"></div><p>--bg-elevated<span>#162036</span></p></div>
+<div class="sw"><div style="background:rgba(15,23,42,.88)"></div><p>--bg-card<span>rgba(15,23,42,.88)</span></p></div>
+<div class="sw"><div style="background:rgba(148,163,184,.16)"></div><p>--border-subtle<span>rgba(148,163,184,.16)</span></p></div>
+<div class="sw"><div style="background:rgba(148,163,184,.3)"></div><p>--border-strong<span>rgba(148,163,184,.3)</span></p></div>
+</div>
+<h2>Acentos y estados</h2>
+<div class="grid">
+<div class="sw"><div style="background:#38bdf8"></div><p>--accent-primary<span>#38bdf8</span></p></div>
+<div class="sw"><div style="background:#818cf8"></div><p>--accent-secondary<span>#818cf8</span></p></div>
+<div class="sw"><div style="background:var(--accent-gradient)"></div><p>--accent-gradient<span>#0ea5e9 → #6366f1 → #a855f7</span></p></div>
+<div class="sw"><div style="background:#22c55e"></div><p>--success<span>#22c55e</span></p></div>
+<div class="sw"><div style="background:#f59e0b"></div><p>--warning<span>#f59e0b</span></p></div>
+<div class="sw"><div style="background:#ef4444"></div><p>--danger<span>#ef4444</span></p></div>
+</div>
+<h2>Texto</h2>
+<div class="row">
+<p style="margin:0;font-size:28px;font-weight:800">Título 28 / 800</p>
+<p style="margin:0;font-size:16px;font-weight:700;color:var(--text-secondary)">Sección 16 / 700 · --text-secondary</p>
+<p style="margin:0;font-size:15px">Cuerpo 15 / 1.5 · --text-primary</p>
+<p style="margin:0;font-size:13px;color:var(--text-muted)">Etiqueta 13 · --text-muted</p>
+<p style="margin:0;font:700 24px var(--font-mono)">128 · mono</p>
+</div>
+<h2>Radios</h2>
+<div class="row radius">
+<div style="border-radius:8px"></div><div style="border-radius:12px"></div><div style="border-radius:18px"></div><div style="border-radius:24px"></div><div style="border-radius:9999px"></div>
+</div>
+<p class="muted" style="font:12px var(--font-mono)">8 · 12 · 18 · 24 · pill</p>
+<h2>Sombras</h2>
+<div class="row shadow"><div style="box-shadow:var(--shadow-sm)"></div><div style="box-shadow:var(--shadow-md)"></div><div style="box-shadow:var(--shadow-lg)"></div><div style="box-shadow:var(--accent-glow)"></div></div>
+<p class="muted" style="font:12px var(--font-mono)">shadow-sm · shadow-md · shadow-lg · accent-glow</p>
+<h2>Movimiento</h2>
+<div class="move" aria-hidden="true"></div>
+<p class="muted" style="font:12px var(--font-mono)">--ease cubic-bezier(.22,1,.36,1) · 0.2s típico · sin animación con reduced-motion</p>
+<h2>Componentes</h2>
+<div class="row" style="align-items:flex-start">
+<section class="card"><h3>👥 Detección de Peatones</h3><p class="muted" style="margin:4px 0 14px;font-size:13px">Tarjeta con título y subtítulo</p>
+<div class="row"><button class="btn btn-primary">📷 Cámara en vivo</button><button class="btn">🎞️ Video</button></div></section>
+<div class="row"><span class="pill ok"><i></i>YOLO11n listo</span><span class="pill warn"><i></i>Cargando</span><span class="pill info"><i></i>Info</span><span class="pill err"><i></i>Error</span></div>
+<div class="row"><div class="metric"><small>Distintas</small><b>12</b></div><div class="metric"><small>En escena</small><b>3</b></div></div>
+</div>
+</main>
+</body>
+</html>

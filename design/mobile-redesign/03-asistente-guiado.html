@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>03 · Asistente guiado — Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</title>
+<style>
+:root{--bg-base:#ededed;--bg-surface:#ffffff;--bg-elevated:#f4f4f4;--bg-card:#ffffff;--bg-glass:rgba(255,255,255,.88);--border-subtle:rgba(36,54,89,.12);--border-strong:rgba(36,54,89,.24);--accent-primary:#002b9d;--accent-secondary:#007fff;--success:#166534;--success-bg:rgba(21,128,61,.10);--warning:#92400e;--warning-bg:rgba(180,83,9,.10);--danger:#b91c1c;--danger-bg:rgba(185,28,28,.10);--text-primary:#243659;--text-secondary:#4d628a;--text-muted:#4d628a;--font-sans:Arial,"Helvetica Neue",Helvetica,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-pill:9999px;--shadow-md:0 8px 24px rgba(0,43,157,.10);--shadow-lg:0 16px 40px rgba(0,18,46,.25);--ease:cubic-bezier(.22,1,.36,1);--accent-gradient:#e30512;--accent-glow:0 7px 20px rgba(227,5,18,.22);--info-bg:rgba(0,43,157,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f8;color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.5;padding:28px;display:flex;gap:40px;justify-content:center}
+figure{margin:0}
+figcaption{color:#243659;font-size:13px;text-align:center;margin-top:10px}
+.phone{width:390px;height:844px;border-radius:44px;border:10px solid #0b1730;background:var(--bg-base);background-image:radial-gradient(circle at 50% -10%,rgba(0,43,157,.40),transparent 45%);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.body{position:absolute;inset:0 0 72px;padding:22px 18px;display:flex;flex-direction:column}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-primary);margin:0}
+h1{margin:6px 0 4px;font-size:26px;line-height:1.2;font-weight:800}
+.lead{margin:0 0 18px;color:var(--text-secondary);font-size:15px}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:92px;padding:14px 16px;margin-bottom:12px;border-radius:var(--radius-lg);border:1px solid var(--border-strong);background:var(--bg-card)}
+.tile .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:0 0 auto;background:var(--bg-elevated)}
+.tile.rec{border-color:rgba(13,194,242,.55);background:#002b9d}
+.tile.rec .ic{background:var(--accent-gradient);box-shadow:var(--accent-glow)}
+.tile b{display:block;font-size:17px}
+.tile small{display:block;color:var(--text-muted);font-size:13px;line-height:1.35}
+.tile .go{margin-left:auto;font-size:20px;color:var(--text-muted)}
+.tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:var(--radius-pill);font-size:11px;font-weight:700;background:var(--info-bg);color:var(--accent-primary);vertical-align:2px}
+.privacy{margin-top:auto;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-md);background:var(--success-bg);color:var(--success);font-size:13px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:72px;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,26,102,.96);border-top:1px solid var(--border-subtle)}
+.tabbar button{border:0;background:none;font-size:12px;font-weight:600;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.tabbar button span{font-size:20px}
+.tabbar button[aria-current=page]{color:var(--text-primary)}
+.tabbar button[aria-current=page]::before{content:"";position:absolute;top:0;width:48px;height:3px;border-radius:0 0 4px 4px;background:var(--accent-gradient)}
+/* results */
+.back{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;color:var(--text-secondary);font-weight:600;padding:0;margin:-8px 0 6px}
+.media{position:relative;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/10;background:#e3e9f2}
+.media svg{width:100%;height:100%;display:block}
+.progress{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 10px;border-radius:var(--radius-md);background:var(--bg-glass);border:1px solid var(--border-subtle);font-size:12px;color:var(--text-secondary)}
+.bar{height:6px;border-radius:9px;background:var(--bg-elevated);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:68%;background:var(--accent-gradient)}
+.answer{margin:16px 0 4px;padding:16px;border-radius:var(--radius-lg);background:var(--bg-card);border:1px solid var(--border-subtle)}
+.answer p{margin:0;color:var(--text-secondary);font-size:14px}
+.answer .n{font:800 54px/1 var(--font-mono);margin:4px 0}
+.answer .n span{font:700 16px var(--font-sans);color:var(--text-secondary);margin-left:6px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.facts div{background:var(--bg-elevated);border-radius:var(--radius-md);padding:8px 12px}
+.facts small{display:block;color:var(--text-muted);font-size:12px}
+.facts b{font:700 20px var(--font-mono)}
+.btns{display:flex;gap:10px;margin-top:auto}
+.btns button{flex:1;min-height:52px;border-radius:var(--radius-lg);font-weight:700;font-size:15px;border:1px solid var(--border-strong);background:var(--bg-elevated)}
+.btns .primary{border:0;background:var(--accent-gradient);box-shadow:var(--accent-glow)}
+
+/* Tema claro UCV */
+body{background:#d6d9de}
+.phone{background-image:none}
+.tabbar{background:rgba(255,255,255,.96)}
+.primary,.hold,.sources button[aria-pressed=true],.clsrow button,.btns .primary,.btn-primary{color:#fff}
+.card,.tile{box-shadow:0 10px 24px rgba(0,43,157,.08)}
+.tile.rec{background:#fff;border:2px solid #002b9d}
+.tile.rec .ic{color:#fff}
+
+/* Íconos de línea (estilo Lucide, ISC) */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page] .ico{color:#e30512}
+.tile .ic{color:var(--accent-primary)}
+.tile.rec .ic{color:#fff}
+.phone svg.ico{width:1.15em;height:1.15em;display:inline-block}
+.tile .go svg.ico{width:22px;height:22px}
+
+/* Escena de cámara clara */
+.glass,.cam .badge,.progress{box-shadow:0 6px 18px rgba(0,43,157,.14)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol></defs></svg>
+<main style="display:flex;gap:40px">
+<figure>
+<section class="phone" aria-label="Paso 1: elegir qué analizar">
+  <div class="body">
+    <p class="kicker">Detección de peatones</p>
+    <h1>¿Qué quieres analizar?</h1>
+    <p class="lead">Cuenta cuántos peatones distintos aparecen. Todo se procesa en tu teléfono.</p>
+    <button class="tile rec"><span class="ic" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></span><span><b>Cámara en vivo <span class="tag">Demo</span></b><small>Apunta a un lugar y mira el conteo en tiempo real</small></span><span class="go" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></span></button>
+    <button class="tile"><span class="ic" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg></span><span><b>Un video</b><small>Analiza un video de tu galería, cuadro por cuadro</small></span><span class="go" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></span></button>
+    <button class="tile"><span class="ic" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg></span><span><b>Una foto</b><small>Cuenta los peatones de una imagen al instante</small></span><span class="go" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></span></button>
+    <div class="privacy" role="note"><span aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span><span>Las imágenes no salen de tu dispositivo. El modelo YOLO11n ya está descargado y listo.</span></div>
+  </div>
+  <nav class="tabbar" aria-label="Navegación"><button aria-current="page"><span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>Detectar</button><button><span><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>Entrenar</button></nav>
+</section>
+<figcaption>Paso 1: tres opciones grandes y una recomendada para la demo</figcaption>
+</figure>
+
+<figure>
+<section class="phone" aria-label="Paso 2: analizando un video">
+  <div class="body">
+    <button class="back"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg> Elegir otra fuente</button>
+    <div class="media" role="img" aria-label="Video analizado con 2 peatones en recuadros">
+      <svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#e3e9f2"/><rect y="140" width="320" height="60" fill="#c9d3e1"/><g fill="#8d9bb3"><circle cx="110" cy="62" r="15"/><rect x="92" y="78" width="36" height="86" rx="16"/><circle cx="210" cy="70" r="13"/><rect x="194" y="84" width="32" height="76" rx="14"/></g><g fill="none" stroke-width="2.5"><rect x="86" y="44" width="48" height="124" rx="4" stroke="#002b9d"/><rect x="188" y="54" width="44" height="110" rx="4" stroke="#0f766e"/></g></svg>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" aria-label="Progreso del análisis">Analizando video · 68% · 41 de 60 s<div class="bar"><i></i></div></div>
+    </div>
+    <div class="answer" role="status" aria-live="polite">
+      <p>Hasta ahora se vieron</p>
+      <div class="n">9<span>peatones distintos</span></div>
+      <div class="facts"><div><small>En este momento</small><b>2</b></div><div><small>Máximo a la vez</small><b>4</b></div></div>
+    </div>
+    <p style="margin:6px 2px 0;color:var(--text-muted);font-size:13px">Si alguien sale de cuadro más de 2 s y vuelve, puede contarse de nuevo.</p>
+    <div class="btns"><button><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg> Detener</button><button class="primary"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Descargar CSV</button></div>
+  </div>
+  <nav class="tabbar" aria-label="Navegación"><button aria-current="page"><span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>Detectar</button><button><span><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>Entrenar</button></nav>
+</section>
+<figcaption>Paso 2: una sola respuesta grande, con contexto y una acción clara</figcaption>
+</figure>
+</main>
+</body>
+</html>

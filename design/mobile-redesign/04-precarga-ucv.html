@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>04 · Precarga con logo UCV — Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</title>
+<style>
+:root{--bg-base:#ededed;--bg-surface:#ffffff;--bg-elevated:#f4f4f4;--bg-card:#ffffff;--bg-glass:rgba(255,255,255,.88);--border-subtle:rgba(36,54,89,.12);--border-strong:rgba(36,54,89,.24);--accent-primary:#002b9d;--accent-secondary:#007fff;--success:#166534;--success-bg:rgba(21,128,61,.10);--warning:#92400e;--warning-bg:rgba(180,83,9,.10);--danger:#b91c1c;--danger-bg:rgba(185,28,28,.10);--text-primary:#243659;--text-secondary:#4d628a;--text-muted:#4d628a;--font-sans:Arial,"Helvetica Neue",Helvetica,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-pill:9999px;--shadow-md:0 8px 24px rgba(0,43,157,.10);--shadow-lg:0 16px 40px rgba(0,18,46,.25);--ease:cubic-bezier(.22,1,.36,1);--ucv-blue:#002b9d;--ucv-blue-menu:#0b2d87;--ucv-red:#e30512;--ucv-red-dark:#b3000a}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f8;color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.5;padding:28px;display:flex;gap:40px;justify-content:center}
+figure{margin:0}
+figcaption{color:#243659;font-size:13px;text-align:center;margin-top:10px}
+.phone{width:390px;height:844px;border-radius:44px;border:10px solid #0b1730;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);background:radial-gradient(circle at 50% 30%,var(--ucv-blue) 0%,var(--bg-base) 62%)}
+.stripes{position:absolute;width:127px;height:42px;background:repeating-linear-gradient(90deg,var(--ucv-red) 0 4px,transparent 4px 8px)}
+.stripes.tr{top:0;right:0}.stripes.bl{bottom:0;left:0}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center}
+.badge{width:112px;height:112px;border-radius:30px;background:#ffffff;display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.badge svg{width:56px;height:68px}
+.pulse{animation:breathe 2.4s var(--ease) infinite}
+@keyframes breathe{50%{transform:scale(1.05);box-shadow:0 18px 48px rgba(227,5,18,.35)}}
+.wordmark{margin:22px 0 0;font-size:44px;font-weight:700;letter-spacing:.04em;line-height:1}
+.uni{margin:6px 0 0;font-size:15px;color:var(--text-secondary)}
+.divider{width:44px;height:3px;border-radius:3px;background:var(--ucv-red);margin:26px auto 18px}
+.app{margin:0;font-size:17px;font-weight:700;line-height:1.35;text-wrap:balance}
+.app small{display:block;font-size:13px;font-weight:400;line-height:1.4;color:var(--text-muted);margin-top:6px;text-wrap:balance}
+.loader{position:absolute;left:32px;right:32px;bottom:64px}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar i{display:block;height:100%;width:62%;border-radius:9px;background:var(--ucv-red)}
+.status{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--text-secondary)}
+.status b{font-family:var(--font-mono);color:var(--text-primary)}
+.steps{list-style:none;margin:16px 0 0;padding:0;font-size:13px;color:var(--text-muted);display:grid;gap:6px}
+.steps li{display:flex;gap:8px;align-items:center}
+.steps .ok{color:var(--text-secondary)}
+.steps .ok::before{content:"✓";color:var(--success);font-weight:700}
+.steps .now{color:var(--text-primary);font-weight:700}
+.steps .now::before{content:"●";color:var(--accent-primary)}
+.steps .wait::before{content:"○"}
+.privacy{margin-top:14px;font-size:12px;color:var(--text-muted);text-align:center}
+/* error */
+.err{margin-top:28px;padding:16px;border-radius:var(--radius-lg);background:rgba(36,54,89,.92);border:1px solid var(--border-strong);text-align:left}
+.err h2{margin:0 0 4px;font-size:16px}
+.err p{margin:0;font-size:14px;color:var(--text-secondary)}
+.btns{display:grid;gap:10px;margin-top:16px}
+.btn{min-height:52px;border-radius:var(--radius-pill);font:700 16px var(--font-sans);color:var(--text-primary);cursor:pointer}
+.btn-primary{border:0;background:var(--ucv-red);box-shadow:0 7px 20px rgba(227,5,18,.32)}
+.btn-primary:active{background:var(--ucv-red-dark)}
+.btn-ghost{border:1px solid var(--border-strong);background:transparent}
+.btn:focus-visible{outline:2px solid var(--accent-primary);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+/* Tema claro UCV */
+body{background:#d6d9de}
+.phone{background-image:none}
+.tabbar{background:rgba(255,255,255,.96)}
+.primary,.hold,.sources button[aria-pressed=true],.clsrow button,.btns .primary,.btn-primary{color:#fff}
+.card,.tile{box-shadow:0 10px 24px rgba(0,43,157,.08)}
+.phone{background:#ededed}
+.bar{background:rgba(36,54,89,.12)}
+.err{background:#fff;border-color:rgba(36,54,89,.16);box-shadow:0 10px 24px rgba(0,43,157,.08)}
+.badge{box-shadow:0 18px 40px rgba(0,43,157,.15)}
+
+/* Íconos de línea (estilo Lucide, ISC) */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page] .ico{color:#e30512}
+.tile .ic{color:var(--accent-primary)}
+.tile.rec .ic{color:#fff}
+.phone svg.ico{width:1.15em;height:1.15em;display:inline-block}
+.tile .go svg.ico{width:22px;height:22px}
+
+/* Escena de cámara clara */
+.glass,.cam .badge,.progress{box-shadow:0 6px 18px rgba(0,43,157,.14)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol></defs></svg>
+<main style="display:flex;gap:40px">
+<figure>
+<section class="phone" aria-label="Pantalla de precarga" aria-busy="true">
+  <span class="stripes tr" aria-hidden="true"></span><span class="stripes bl" aria-hidden="true"></span>
+  <div class="center" style="padding-bottom:250px">
+    <div class="badge pulse">
+      <svg viewBox="0 0 24 29" role="img" aria-label="Logo Universidad César Vallejo"><path d="M11.9971 29V12.0833C1.55776 7.64396 0 0 0 0V16.8343C0 22.9142 11.9971 29 11.9971 29ZM14.8859 10.5193V27.3419C15.8217 26.748 16.9087 26.0247 17.9956 25.2015L17.9898 9.13159C4.30128 7.82624 0 0 0 0C4.66747 9.61963 14.8859 10.5193 14.8859 10.5193ZM24 2.57543V0C20.2393 1.15247 16.1996 1.78751 11.9971 1.79339C7.80044 1.78751 3.76072 1.15247 0 0C0 0 9.13732 5.66241 24 2.57543ZM20.8961 7.30292V22.679C22.6631 20.8798 24 18.8571 24 16.8343V5.30961C21.8319 5.51541 17.1877 5.77413 12.3052 4.85685C6.49261 3.76318 2.93534 2.30495 0 0C6.96924 7.47932 20.8961 7.30292 20.8961 7.30292Z" fill="#E30613"/></svg>
+    </div>
+    <p class="wordmark">UCV</p>
+    <p class="uni">Universidad César Vallejo</p>
+    <div class="divider" aria-hidden="true"></div>
+    <p class="app">Detección de peatones<small>Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</small></p>
+  </div>
+  <div class="loader">
+    <div class="bar" role="progressbar" aria-label="Preparando la app" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i></i></div>
+    <div class="status" role="status" aria-live="polite"><span>Descargando modelo YOLO11n…</span><b>62%</b></div>
+    <ul class="steps">
+      <li class="ok">Motor de IA (TensorFlow.js)</li>
+      <li class="now">Detector de peatones YOLO11n · 6,8 de 10,9 MB</li>
+      <li class="wait">Preparando la cámara</li>
+    </ul>
+    <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Todo se procesa en tu teléfono. Solo la primera vez tarda más.</p>
+  </div>
+</section>
+<figcaption>Precarga: logo UCV y el progreso real de lo que se descarga</figcaption>
+</figure>
+
+<figure>
+<section class="phone" aria-label="Precarga con error de conexión">
+  <span class="stripes tr" aria-hidden="true"></span><span class="stripes bl" aria-hidden="true"></span>
+  <div class="center" style="justify-content:center">
+    <div class="badge">
+      <svg viewBox="0 0 24 29" role="img" aria-label="Logo Universidad César Vallejo"><path d="M11.9971 29V12.0833C1.55776 7.64396 0 0 0 0V16.8343C0 22.9142 11.9971 29 11.9971 29ZM14.8859 10.5193V27.3419C15.8217 26.748 16.9087 26.0247 17.9956 25.2015L17.9898 9.13159C4.30128 7.82624 0 0 0 0C4.66747 9.61963 14.8859 10.5193 14.8859 10.5193ZM24 2.57543V0C20.2393 1.15247 16.1996 1.78751 11.9971 1.79339C7.80044 1.78751 3.76072 1.15247 0 0C0 0 9.13732 5.66241 24 2.57543ZM20.8961 7.30292V22.679C22.6631 20.8798 24 18.8571 24 16.8343V5.30961C21.8319 5.51541 17.1877 5.77413 12.3052 4.85685C6.49261 3.76318 2.93534 2.30495 0 0C6.96924 7.47932 20.8961 7.30292 20.8961 7.30292Z" fill="#E30613"/></svg>
+    </div>
+    <p class="wordmark" style="font-size:34px">UCV</p>
+    <p class="uni">Detección de peatones</p>
+    <div class="err" role="alert">
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> No se pudo descargar el detector</h2>
+      <p>Se cortó la conexión al bajar YOLO11n (10,9 MB). No se perdió nada: al reintentar continúa la carga.</p>
+    </div>
+    <div class="btns" style="width:100%">
+      <button class="btn btn-primary"><svg class="ico" aria-hidden="true"><use href="#i-retry"/></svg> Reintentar</button>
+      <button class="btn btn-ghost">Continuar a Entrenar</button>
+    </div>
+  </div>
+</section>
+<figcaption>Si falla la red: qué pasó y cómo seguir</figcaption>
+</figure>
+</main>
+</body>
+</html>
