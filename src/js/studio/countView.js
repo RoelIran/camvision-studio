@@ -41,6 +41,9 @@ export function initCountView({ showToast, onDetectorProgress = null, onDetector
   const $ = (id) => document.getElementById(id);
   const el = {
     pill: $('countModelPill'),
+    modelError: $('countModelError'),
+    modelErrorDetail: $('countModelErrorDetail'),
+    btnModelRetry: $('btnCountModelRetry'),
     pillText: $('countModelText'),
     btnCamera: $('btnCountCamera'),
     btnSwitchCam: $('btnCountSwitchCam'),
@@ -161,7 +164,20 @@ export function initCountView({ showToast, onDetectorProgress = null, onDetector
     el.pillText.textContent = text;
   }
 
+  // Visible notice while the detector is unavailable (the page head with the pill is hidden).
+  function setModelError(err) {
+    el.modelError.hidden = !err;
+    if (err) {
+      el.modelErrorDetail.textContent = `${err.message || 'Error desconocido'} · No se pueden contar peatones hasta que cargue.`;
+    }
+  }
+
+  el.btnModelRetry.addEventListener('click', () => {
+    ensureDetector().catch(() => {});
+  });
+
   async function ensureDetector() {
+    setModelError(null);
     if (personDetector.isReady()) {
       onDetectorReady?.(personDetector.info());
       return;
@@ -179,6 +195,7 @@ export function initCountView({ showToast, onDetectorProgress = null, onDetector
       onDetectorReady?.(info);
     } catch (err) {
       setPill('err', 'Error al cargar modelo');
+      setModelError(err);
       showToast(err.message, 'err', 7000);
       onDetectorError?.(err);
       throw err;

@@ -405,6 +405,18 @@
           </span>
         </div>
 
+        <div id="countModelError" class="model-error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>
+          <div class="model-error-text">
+            <strong>No se pudo cargar el detector YOLO11n</strong>
+            <span id="countModelErrorDetail">No se pueden contar peatones hasta que cargue.</span>
+          </div>
+          <button type="button" id="btnCountModelRetry" class="btn btn-primary btn-sm">
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"></use></svg>
+            Reintentar
+          </button>
+        </div>
+
         <div class="grid-trainer grid-count">
           <!-- Left column: metrics + camera -->
           <div class="stack">

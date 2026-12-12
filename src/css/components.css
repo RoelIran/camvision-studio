@@ -931,6 +931,42 @@
   display: none;
 }
 
+.model-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--text-primary);
+}
+
+.model-error[hidden] {
+  display: none;
+}
+
+.model-error > .ico {
+  flex: none;
+  color: var(--danger);
+}
+
+.model-error-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.model-error .btn {
+  flex: none;
+}
+
 .page-title {
   margin: 0;
   font-size: 1.35rem;
