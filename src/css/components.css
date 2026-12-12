@@ -41,7 +41,7 @@
   font-size: 0.76rem;
   font-weight: 600;
   border: 1px solid var(--border-subtle);
-  background: rgba(15, 23, 42, 0.8);
+  background: #ffffff;
   white-space: nowrap;
 }
 
@@ -53,29 +53,29 @@
 }
 
 .pill.ok {
-  color: #86efac;
-  border-color: rgba(34, 197, 94, 0.35);
+  color: var(--success);
+  border-color: rgba(22, 101, 52, 0.3);
   background: var(--success-bg);
 }
-.pill.ok .pill-dot { background: var(--success); box-shadow: 0 0 8px var(--success); }
+.pill.ok .pill-dot { background: var(--success);  }
 
 .pill.warn {
-  color: #fde68a;
-  border-color: rgba(245, 158, 11, 0.35);
+  color: var(--warning);
+  border-color: rgba(146, 64, 14, 0.3);
   background: var(--warning-bg);
 }
 .pill.warn .pill-dot { background: var(--warning); }
 
 .pill.err {
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--danger);
+  border-color: rgba(185, 28, 28, 0.3);
   background: var(--danger-bg);
 }
 .pill.err .pill-dot { background: var(--danger); }
 
 .pill.info {
-  color: #bae6fd;
-  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--info);
+  border-color: rgba(0, 43, 157, 0.35);
   background: var(--info-bg);
 }
 .pill.info .pill-dot { background: var(--info); }
@@ -86,7 +86,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 15px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
@@ -101,7 +101,7 @@
 }
 
 .btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: #e9edf3;
   border-color: var(--border-strong);
 }
 
@@ -127,24 +127,24 @@
 }
 
 .btn-success {
-  background: linear-gradient(135deg, #16a34a, #22c55e);
+  background: #166534;
   border: none;
   color: #ffffff;
 }
 
 .btn-warning {
-  background: linear-gradient(135deg, #d97706, #f59e0b);
+  background: #92400e;
   border: none;
-  color: #0b1120;
+  color: #ffffff;
 }
 
 .btn-danger {
   background: var(--danger-bg);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  border-color: rgba(185, 28, 28, 0.35);
+  color: var(--danger);
 }
 .btn-danger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.25);
+  background: rgba(185, 28, 28, 0.16);
 }
 
 .btn-ghost {
@@ -152,11 +152,11 @@
   border-color: transparent;
 }
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(36, 54, 89, 0.06);
 }
 
 .btn-sm {
-  min-height: 34px;
+  min-height: 40px;
   padding: 5px 10px;
   font-size: 0.8rem;
   border-radius: var(--radius-sm);
@@ -179,7 +179,7 @@
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-  background: rgba(7, 11, 20, 0.72);
+  background: #ffffff;
   color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
@@ -188,7 +188,7 @@
 
 .input:focus, .select:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 0 3px rgba(0, 43, 157, 0.16);
 }
 
 .field-label {
@@ -238,20 +238,20 @@
 
 .alert.warn {
   background: var(--warning-bg);
-  border-color: rgba(245, 158, 11, 0.35);
-  color: #fef3c7;
+  border-color: rgba(146, 64, 14, 0.3);
+  color: var(--warning);
 }
 
 .alert.info {
   background: var(--info-bg);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #e0f2fe;
+  border-color: rgba(0, 43, 157, 0.35);
+  color: var(--info);
 }
 
 .alert.err {
   background: var(--danger-bg);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #fee2e2;
+  border-color: rgba(185, 28, 28, 0.3);
+  color: var(--danger);
 }
 
 /* Camera Viewport & HUD */
@@ -259,7 +259,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #020617;
+  background: var(--camera-bg);
   border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -298,7 +298,7 @@
   gap: 10px;
   padding: 20px;
   text-align: center;
-  background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+  background: radial-gradient(circle at center, #f3f6fa 0%, var(--camera-bg) 100%);
   color: var(--text-secondary);
 }
 
@@ -315,14 +315,14 @@
 .hud-reticle {
   position: absolute;
   inset: 14%;
-  border: 2px solid rgba(56, 189, 248, 0.45);
+  border: 2px solid rgba(0, 43, 157, 0.45);
   border-radius: 16px;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .hud-reticle.detected {
   border-width: 3px;
-  box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.2), 0 0 20px rgba(56, 189, 248, 0.28);
+  box-shadow: inset 0 0 24px rgba(0, 43, 157, 0.2), 0 0 20px rgba(0, 43, 157, 0.28);
 }
 
 .hud-top {
@@ -334,21 +334,21 @@
 }
 
 .hud-chip {
-  background: rgba(2, 6, 23, 0.78);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--border-subtle);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: 0.76rem;
   font-weight: 600;
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
 .hud-bottom {
   z-index: 2;
-  background: rgba(2, 6, 23, 0.82);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   display: flex;
@@ -384,7 +384,7 @@
   padding: 6px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-  background: rgba(15, 23, 42, 0.9);
+  background: #ffffff;
   font-size: 0.78rem;
   font-weight: 600;
   display: inline-flex;
@@ -395,8 +395,8 @@
 
 .virtual-card-btn.active {
   border-color: var(--accent-primary);
-  background: rgba(56, 189, 248, 0.18);
-  color: #ffffff;
+  background: rgba(0, 43, 157, 0.18);
+  color: var(--text-primary);
 }
 
 /* Class Cards (Trainer) */
@@ -407,7 +407,7 @@
 }
 
 .class-card {
-  background: rgba(22, 32, 54, 0.72);
+  background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--class-color, var(--accent-primary));
   border-radius: var(--radius-md);
@@ -437,7 +437,7 @@
 
 .class-name-input:hover,
 .class-name-input:focus {
-  background: rgba(7, 11, 20, 0.65);
+  background: #f4f4f4;
   border-color: var(--border-strong);
   outline: none;
 }
@@ -448,7 +448,7 @@
   font-weight: 700;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.6);
+  background: #f4f4f4;
   border: 1px solid var(--border-subtle);
 }
 
@@ -477,15 +477,15 @@
 }
 
 .burst-btn {
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #e0f2fe;
+  background: rgba(0, 43, 157, 0.16);
+  border: 1px solid rgba(0, 43, 157, 0.45);
+  color: var(--info);
 }
 .burst-btn.capturing {
   background: var(--accent-gradient);
   color: #ffffff;
   transform: scale(0.98);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 18px rgba(0, 43, 157, 0.5);
 }
 
 /* Progress Bars & Probability Meters */
@@ -493,7 +493,7 @@
   width: 100%;
   height: 10px;
   border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.75);
+  background: #e3e9f2;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
 }
@@ -528,7 +528,7 @@
 .prob-bar-bg {
   height: 12px;
   border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.75);
+  background: #e3e9f2;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
 }
@@ -547,7 +547,7 @@
 }
 
 .metric-box {
-  background: rgba(2, 6, 23, 0.55);
+  background: #f4f4f4;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
@@ -571,7 +571,7 @@
 .chart-canvas {
   width: 100%;
   height: 165px;
-  background: rgba(2, 6, 23, 0.55);
+  background: #f4f4f4;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
 }
@@ -583,7 +583,7 @@
   gap: 8px;
   padding: 10px;
   border-radius: var(--radius-sm);
-  background: rgba(22, 32, 54, 0.65);
+  background: #f8f9fb;
   border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--class-color, var(--accent-primary));
 }
@@ -611,7 +611,7 @@
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-  background: rgba(22, 32, 54, 0.9);
+  background: #ffffff;
   font-size: 0.8rem;
   font-weight: 600;
   display: inline-flex;
@@ -622,7 +622,7 @@
 
 .palette-chip:hover {
   border-color: var(--accent-primary);
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(0, 43, 157, 0.12);
 }
 
 .program-blocks {
@@ -642,7 +642,7 @@
   gap: 8px;
   padding: 9px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(15, 23, 42, 0.95);
+  background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--block-color, #38bdf8);
   transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
@@ -650,9 +650,9 @@
 }
 
 .code-block.running {
-  background: rgba(56, 189, 248, 0.18);
+  background: rgba(0, 43, 157, 0.18);
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 0 2px rgba(0, 43, 157, 0.35);
 }
 
 .code-block.waiting {
@@ -692,7 +692,7 @@
   font-size: 0.8rem;
   border-radius: 6px;
   border: 1px solid var(--border-subtle);
-  background: rgba(2, 6, 23, 0.75);
+  background: #ffffff;
   color: var(--text-primary);
   max-width: 155px;
 }
@@ -704,11 +704,11 @@
 }
 
 .icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 6px;
   border: 1px solid var(--border-subtle);
-  background: rgba(2, 6, 23, 0.55);
+  background: #f4f4f4;
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
@@ -717,8 +717,8 @@
 }
 
 .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: #e3e9f2;
+  color: var(--text-primary);
 }
 
 /* Robot Simulator Arena */
@@ -754,6 +754,7 @@
 /* Execution Console */
 .console-box {
   background: #020617;
+  color: #e2e8f0;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   font-family: var(--font-mono);
@@ -806,7 +807,7 @@
 
 .toast {
   pointer-events: auto;
-  background: rgba(15, 23, 42, 0.96);
+  background: #ffffff;
   border: 1px solid var(--border-strong);
   border-left: 4px solid var(--accent-primary);
   color: var(--text-primary);
@@ -839,7 +840,7 @@
 
 /* People Counting Module */
 .count-stage {
-  background: #020617;
+  background: var(--camera-bg);
 }
 
 .count-canvas {
@@ -872,7 +873,7 @@
   flex: 1;
   height: 8px;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.16);
+  background: #e3e9f2;
   overflow: hidden;
 }
 

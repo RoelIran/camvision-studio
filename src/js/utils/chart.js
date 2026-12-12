@@ -19,7 +19,7 @@ export function drawTrainingChart(canvas, history) {
   ctx.scale(dpr, dpr);
 
   // Background
-  ctx.fillStyle = '#050914';
+  ctx.fillStyle = '#f8f9fb';
   ctx.fillRect(0, 0, width, height);
 
   const pad = { top: 24, right: 16, bottom: 24, left: 36 };
@@ -27,10 +27,10 @@ export function drawTrainingChart(canvas, history) {
   const plotH = height - pad.top - pad.bottom;
 
   // Grid lines
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(36, 54, 89, 0.12)';
   ctx.lineWidth = 1;
-  ctx.font = '10px Inter, sans-serif';
-  ctx.fillStyle = '#64748b';
+  ctx.font = '10px Arial, sans-serif';
+  ctx.fillStyle = '#4d628a';
 
   for (let i = 0; i <= 4; i++) {
     const y = pad.top + (plotH * i) / 4;
@@ -43,18 +43,18 @@ export function drawTrainingChart(canvas, history) {
   }
 
   // Legend
-  ctx.font = '600 11px Inter, sans-serif';
-  ctx.fillStyle = '#22c55e';
+  ctx.font = '600 11px Arial, sans-serif';
+  ctx.fillStyle = '#002b9d';
   ctx.fillText('● Precisión (0-100%)', pad.left, 14);
-  ctx.fillStyle = '#f59e0b';
+  ctx.fillStyle = '#e30512';
   ctx.fillText('● Pérdida (Loss)', pad.left + 135, 14);
 
   const acc = history?.acc || [];
   const loss = history?.loss || [];
 
   if (acc.length === 0) {
-    ctx.fillStyle = '#64748b';
-    ctx.font = '12px Inter, sans-serif';
+    ctx.fillStyle = '#4d628a';
+    ctx.font = '12px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('La curva de aprendizaje aparecerá al entrenar', width / 2, height / 2 + 6);
     ctx.restore();
@@ -66,7 +66,7 @@ export function drawTrainingChart(canvas, history) {
 
   // Draw Accuracy curve (green)
   ctx.beginPath();
-  ctx.strokeStyle = '#22c55e';
+  ctx.strokeStyle = '#002b9d';
   ctx.lineWidth = 2.2;
   acc.forEach((val, idx) => {
     const x = pad.left + (acc.length === 1 ? plotW / 2 : idx * stepX);
@@ -78,7 +78,7 @@ export function drawTrainingChart(canvas, history) {
 
   // Draw Loss curve (amber, normalized to maxLoss)
   ctx.beginPath();
-  ctx.strokeStyle = '#f59e0b';
+  ctx.strokeStyle = '#e30512';
   ctx.lineWidth = 2;
   loss.forEach((val, idx) => {
     const x = pad.left + (loss.length === 1 ? plotW / 2 : idx * stepX);
@@ -90,8 +90,8 @@ export function drawTrainingChart(canvas, history) {
   ctx.stroke();
 
   // X-axis labels
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.fillStyle = '#4d628a';
+  ctx.font = '10px ui-monospace, monospace';
   ctx.fillText('Época 1', pad.left, height - 6);
   ctx.textAlign = 'right';
   ctx.fillText(`Época ${acc.length}`, width - pad.right, height - 6);
@@ -119,22 +119,22 @@ export function drawCountChart(canvas, timeline = []) {
 
   ctx.save();
   ctx.scale(dpr, dpr);
-  ctx.fillStyle = '#050914';
+  ctx.fillStyle = '#f8f9fb';
   ctx.fillRect(0, 0, width, height);
 
   const pad = { top: 24, right: 16, bottom: 24, left: 36 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
 
-  ctx.font = '600 11px Inter, sans-serif';
-  ctx.fillStyle = '#22c55e';
+  ctx.font = '600 11px Arial, sans-serif';
+  ctx.fillStyle = '#002b9d';
   ctx.fillText('● Distintas (acumulado)', pad.left, 14);
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#e30512';
   ctx.fillText('● En escena', pad.left + 160, 14);
 
   if (timeline.length === 0) {
-    ctx.fillStyle = '#64748b';
-    ctx.font = '12px Inter, sans-serif';
+    ctx.fillStyle = '#4d628a';
+    ctx.font = '12px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('El conteo en el tiempo aparecerá aquí', width / 2, height / 2 + 6);
     ctx.restore();
@@ -152,10 +152,10 @@ export function drawCountChart(canvas, timeline = []) {
   const span = Math.max(t1 - t0, 1e-6);
 
   // Cuadrícula y eje Y (enteros)
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+  ctx.strokeStyle = 'rgba(36, 54, 89, 0.12)';
   ctx.lineWidth = 1;
-  ctx.font = '10px Inter, sans-serif';
-  ctx.fillStyle = '#64748b';
+  ctx.font = '10px Arial, sans-serif';
+  ctx.fillStyle = '#4d628a';
   for (let i = 0; i <= 4; i++) {
     const y = pad.top + (plotH * i) / 4;
     ctx.beginPath();
@@ -190,11 +190,11 @@ export function drawCountChart(canvas, timeline = []) {
     ctx.lineTo(xOf(last.t), yOf(last[key]));
     ctx.stroke();
   };
-  drawSeries('inScene', '#38bdf8', false);
-  drawSeries('unique', '#22c55e', true);
+  drawSeries('inScene', '#e30512', false);
+  drawSeries('unique', '#002b9d', true);
 
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.fillStyle = '#4d628a';
+  ctx.font = '10px ui-monospace, monospace';
   ctx.fillText(`${t0.toFixed(1)} s`, pad.left, height - 6);
   ctx.textAlign = 'right';
   ctx.fillText(`${t1.toFixed(1)} s`, width - pad.right, height - 6);

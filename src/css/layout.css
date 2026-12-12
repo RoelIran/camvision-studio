@@ -12,7 +12,7 @@
   top: 0;
   z-index: 40;
   height: var(--header-height);
-  background: rgba(7, 11, 20, 0.85);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
@@ -37,11 +37,9 @@
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 26px;
+  height: 32px;
   flex-shrink: 0;
-  box-shadow: var(--accent-glow);
 }
 
 .brand-title {
@@ -56,9 +54,9 @@
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(99, 102, 241, 0.2);
-  color: #c7d2fe;
-  border: 1px solid rgba(129, 140, 248, 0.35);
+  background: var(--info-bg);
+  color: var(--ucv-blue);
+  border: 1px solid rgba(0, 43, 157, 0.25);
   display: none;
 }
 
@@ -67,7 +65,7 @@
   display: none;
   align-items: center;
   gap: 6px;
-  background: rgba(15, 23, 42, 0.7);
+  background: var(--bg-elevated);
   padding: 4px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
@@ -89,7 +87,7 @@
 
 .nav-tab:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(36, 54, 89, 0.06);
 }
 
 .nav-tab.active {
@@ -183,7 +181,7 @@
   z-index: 45;
   height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgba(7, 11, 20, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-subtle);
@@ -215,7 +213,11 @@
 }
 
 .bottom-nav-btn.active {
-  color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.bottom-nav-btn.active .nav-icon {
+  color: var(--ucv-red);
 }
 
 .bottom-nav-btn.active::before {
