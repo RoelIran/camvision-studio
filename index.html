@@ -45,6 +45,50 @@
     </defs>
   </svg>
 
+  <!-- Preload screen (src/js/studio/splash.js): hides once the pedestrian detector is ready -->
+  <div id="splash" class="splash" aria-busy="true">
+    <span class="splash-stripes top" aria-hidden="true"></span>
+    <span class="splash-stripes bottom" aria-hidden="true"></span>
+    <div class="splash-brand">
+      <div class="splash-badge">
+        <img src="./assets/ucv-logo.svg" alt="Logo Universidad César Vallejo" width="56" height="68" />
+      </div>
+      <p class="splash-wordmark">UCV</p>
+      <p class="splash-uni">Universidad César Vallejo</p>
+      <div class="splash-divider" aria-hidden="true"></div>
+      <h1 class="splash-app">Detección de peatones
+        <small>Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</small>
+      </h1>
+    </div>
+
+    <div class="splash-loader">
+      <div class="splash-bar" role="progressbar" aria-label="Cargando el detector de peatones" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="splash-bar-fill"></div>
+      </div>
+      <div class="splash-status" role="status" aria-live="polite">
+        <span class="splash-status-text">Preparando la app…</span>
+        <b class="splash-status-pct">0%</b>
+      </div>
+      <ul class="splash-steps">
+        <li data-splash-step="runtime">Motor de IA (ONNX Runtime)</li>
+        <li data-splash-step="model">Detector de peatones YOLO11n</li>
+        <li data-splash-step="prepare">Preparando la red neuronal</li>
+      </ul>
+      <p class="splash-privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Todo se procesa en tu teléfono. Solo la primera vez tarda más.</p>
+    </div>
+
+    <div class="splash-error" role="alert" hidden>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> No se pudo cargar el detector</h2>
+      <p class="splash-error-detail"></p>
+      <div class="splash-actions">
+        <button class="btn btn-primary btn-lg" type="button" data-splash-retry>
+          <svg class="ico" aria-hidden="true"><use href="#i-retry"/></svg> Reintentar
+        </button>
+        <button class="btn btn-lg" type="button" data-splash-skip>Continuar a Entrenar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="app-header">

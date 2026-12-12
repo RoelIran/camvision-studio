@@ -37,7 +37,7 @@ export function matchPreset(inputSize, sampleFps) {
   );
 }
 
-export function initCountView({ showToast }) {
+export function initCountView({ showToast, onDetectorProgress = null, onDetectorReady = null, onDetectorError = null }) {
   const $ = (id) => document.getElementById(id);
   const el = {
     pill: $('countModelPill'),
@@ -162,19 +162,25 @@ export function initCountView({ showToast }) {
   }
 
   async function ensureDetector() {
-    if (personDetector.isReady()) return;
+    if (personDetector.isReady()) {
+      onDetectorReady?.(personDetector.info());
+      return;
+    }
     setPill('warn', `Cargando ${DETECTOR_LABEL}...`);
     try {
       const info = await personDetector.load({
-        onProgress: (msg) => {
+        onProgress: (msg, pct) => {
           setPill('warn', msg);
           el.stateChip.textContent = msg;
+          onDetectorProgress?.(msg, pct);
         },
       });
       setPill('ok', `${DETECTOR_LABEL} · ${info.provider.toUpperCase()}`);
+      onDetectorReady?.(info);
     } catch (err) {
       setPill('err', 'Error al cargar modelo');
       showToast(err.message, 'err', 7000);
+      onDetectorError?.(err);
       throw err;
     }
   }
@@ -652,4 +658,9 @@ export function initCountView({ showToast }) {
   });
 
   drawCountChart(el.chart, timeline);
+
+  return {
+    /** Loads YOLO11n (no-op when ready); used by the preload screen's "Reintentar". */
+    loadDetector: () => ensureDetector(),
+  };
 }
