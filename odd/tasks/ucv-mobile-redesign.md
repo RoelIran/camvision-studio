@@ -17,13 +17,13 @@ Palette and contrast rules: `design/ucv-brand.md`.
 
 | ID | Specs | Route | Commit |
 | --- | --- | --- | --- |
-| T1 | S1 + design artboards | inline | — |
-| T2 | S2 | inline | — |
-| T3 | S3, S4 | inline | — |
-| T4 | S5 | inline | — |
-| T5 | S6 | inline | — |
-| T6 | S7 | inline | — |
-| T7 | README / docs, final browser check | inline | — |
+| T1 | S1 + design artboards | inline | 95a4a07, cc7e167 |
+| T2 | S2 | inline | 9eb2c64 |
+| T3 | S3, S4 | inline | 24b3f75 |
+| T4 | S5 | inline | aed0ad1 |
+| T5 | S6 | inline | eb85fc7 |
+| T6 | S7 | inline | 4e4db8f |
+| T7 | README / docs, final browser check | inline | (this commit) |
 
 ## Log
 
@@ -36,3 +36,5 @@ Palette and contrast rules: `design/ucv-brand.md`.
 - L7 (user): "el fondo oscuro dentro de la camara no se ve bien, propon otro color" → light scene `#e3e9f2`.
 - L8 (user): chose direction 02 as least effort; approved "Sí, implementar la 02".
 - L9 (routing): subagents unavailable in this session ("Session Git identity changed; cannot register a worktree") because the repo was `git init`-ed mid-session; all tasks run inline.
+- L10 (evidence): verified in the in-app browser at 390×844 and 1280×800 — preload shows real YOLO11n progress and hides when ready; failure → Reintentar / Continuar a Entrenar; Detectar presets map to input size / video sampling (Equilibrado = previous defaults, manual change → "personalizado"); a real photo (Ultralytics bus.jpg) counts 3 pedestrians on WebGPU; Entrenar reason, steps, burst capture and quick demo (4 classes, 100 %) work; all visible text ≥ 4.5:1; no horizontal scroll; no JS errors (only ONNX Runtime EP warnings).
+- L11 (not verified): CSV export after a video/camera run (only header strings and file name changed); real phone camera on a physical device.
