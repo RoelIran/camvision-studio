@@ -27,11 +27,12 @@
         </div>
 
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <button class="nav-tab active" data-tab="train" type="button">📸 Entrenar</button>
-          <button class="nav-tab" data-tab="live" type="button">🎯 Detectar</button>
-          <button class="nav-tab" data-tab="count" type="button">👥 Contar</button>
-          <button class="nav-tab" data-tab="program" type="button">🧩 Programar</button>
-          <button class="nav-tab" data-tab="model" type="button">💾 Modelo &amp; Móvil</button>
+          <button class="nav-tab active" data-tab="count" type="button">👥 Detectar</button>
+          <button class="nav-tab" data-tab="train" type="button">📸 Entrenar</button>
+          <!-- Hidden tabs: kept in code, not exposed in the UI -->
+          <button class="nav-tab hidden" data-tab="live" type="button">🎯 Clasificar</button>
+          <button class="nav-tab hidden" data-tab="program" type="button">🧩 Programar</button>
+          <button class="nav-tab hidden" data-tab="model" type="button">💾 Modelo &amp; Móvil</button>
         </nav>
 
         <div class="header-status">
@@ -55,7 +56,7 @@
       </div>
 
       <!-- TAB 1: CAPTURE & TRAIN -->
-      <section id="view-train" class="view-panel active" aria-label="Captura y entrenamiento">
+      <section id="view-train" class="view-panel" aria-label="Captura y entrenamiento">
         <div class="grid-trainer">
           <!-- Left Column: Camera + Training Controls -->
           <div class="stack">
@@ -294,12 +295,12 @@
       </section>
 
       <!-- TAB: PEOPLE COUNTING (YOLO11n + TRACKING) -->
-      <section id="view-count" class="view-panel" aria-label="Conteo de personas">
+      <section id="view-count" class="view-panel active" aria-label="Detección de personas">
         <div class="grid-trainer grid-count">
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">👥 Conteo de Personas</h2>
+                <h2 class="card-title">👥 Detección de Personas</h2>
                 <p class="card-subtitle">Detección YOLO11n + seguimiento para contar personas distintas</p>
               </div>
               <span id="countModelPill" class="pill warn">
@@ -726,23 +727,24 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Navegación móvil">
-      <button class="bottom-nav-btn active" data-tab="train" type="button">
+      <button class="bottom-nav-btn active" data-tab="count" type="button">
+        <span class="nav-icon">👥</span>
+        <span>Detectar</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="train" type="button">
         <span class="nav-icon">📸</span>
         <span>Entrenar</span>
       </button>
-      <button class="bottom-nav-btn" data-tab="live" type="button">
+      <!-- Hidden tabs: kept in code, not exposed in the UI -->
+      <button class="bottom-nav-btn hidden" data-tab="live" type="button">
         <span class="nav-icon">🎯</span>
-        <span>Detectar</span>
+        <span>Clasificar</span>
       </button>
-      <button class="bottom-nav-btn" data-tab="count" type="button">
-        <span class="nav-icon">👥</span>
-        <span>Contar</span>
-      </button>
-      <button class="bottom-nav-btn" data-tab="program" type="button">
+      <button class="bottom-nav-btn hidden" data-tab="program" type="button">
         <span class="nav-icon">🧩</span>
         <span>Programar</span>
       </button>
-      <button class="bottom-nav-btn" data-tab="model" type="button">
+      <button class="bottom-nav-btn hidden" data-tab="model" type="button">
         <span class="nav-icon">💾</span>
         <span>Modelo</span>
       </button>

@@ -26,7 +26,7 @@ CamVision Studio está diseñada como una **aplicación web estática modular (Z
 ### Estructura de Carpetas
 
 ```text
-├── index.html                    # SPA principal (Entrenar, Detectar, Programar, Modelo)
+├── index.html                    # SPA principal (Detectar personas, Entrenar; Clasificar/Programar/Modelo ocultas)
 ├── manifest.webmanifest          # Configuración PWA para celular
 ├── assets/
 │   └── icon.svg                  # Ícono vectorial
@@ -125,6 +125,8 @@ Coloca un proxy inverso con TLS (Caddy, Traefik o Nginx + Let's Encrypt) delante
 
 ## 4. Guía de Uso
 
+> **Navegación visible:** la app muestra solo dos pestañas: **👥 Detectar** (detección y conteo de personas con YOLO11n, página principal al abrir la app) y **📸 Entrenar**. Las pestañas de clasificación en vivo, **🧩 Programar** y **💾 Modelo & Móvil** están ocultas en la interfaz; su código sigue en el proyecto (para mostrarlas de nuevo, quita la clase `hidden` de sus botones `data-tab` en `index.html`). El modelo entrenado se sigue guardando y restaurando automáticamente en IndexedDB.
+
 ### Paso 1: Entrenar con la Cámara (Pestaña `📸 Entrenar`)
 1. Pulsa **Activar Cámara** (puedes alternar entre cámara **Frontal/Trasera** con `🔄 Frontal/Trasera`, o elegir **Cámara Virtual** si deseas probar sin webcam).
 2. Renombra o crea nuevas clases con **+ Nueva Clase** (por ejemplo: *Mano Abierta*, *Puño*, *Tarjeta Verde*, *Fondo / Neutro*).
@@ -132,12 +134,12 @@ Coloca un proxy inverso con TLS (Caddy, Traefik o Nginx + Let's Encrypt) delante
 4. Ajusta **Épocas** y **Learning Rate**, y pulsa **🚀 Entrenar Modelo**. Verás el progreso, pérdida (*Loss*), precisión y la gráfica de aprendizaje en tiempo real.
    - *Tip:* Si quieres ver el flujo completo en segundos sin cámara física, pulsa **⚡ Demo Rápida**.
 
-### Paso 2: Inferencia en Vivo en el Celular (Pestaña `🎯 Detectar`)
-1. Cambia a **🎯 Detectar** y pulsa **▶ Iniciar Detección**.
+### Paso 2: Inferencia en Vivo en el Celular (Pestaña `🎯 Clasificar`, oculta)
+1. Cambia a **🎯 Clasificar** y pulsa **▶ Iniciar Detección**.
 2. El HUD sobre el video muestra la clase detectada, nivel de confianza, FPS y barras Softmax en vivo.
 3. Ajusta el **umbral de confianza**, el **suavizado temporal**, activa **🔊 Voz / Sonido** o prueba una imagen estática con **🖼️ Probar con Foto**.
 
-### Paso 2b: Contar Personas (Pestaña `👥 Contar`)
+### Paso 2b: Detectar y Contar Personas (Pestaña `👥 Detectar`, página principal)
 Esta pestaña no necesita entrenamiento: usa **YOLO11n** preentrenado en COCO (clase `person`), servido desde `assets/models/yolo11n.onnx` (~10 MB, archivo oficial de Ultralytics) y ejecutado con **ONNX Runtime Web** (WebGPU si el navegador lo soporta, si no WASM).
 
 1. Elige una fuente: **📷 Cámara en vivo**, **🎞️ Subir video** o **🖼️ Subir imagen**.
@@ -151,7 +153,7 @@ Esta pestaña no necesita entrenamiento: usa **YOLO11n** preentrenado en COCO (c
 
 **Licencia del modelo:** YOLO11 de Ultralytics se distribuye bajo **AGPL-3.0**; si publicas la app, su código también debe ser abierto (o usar una licencia comercial de Ultralytics).
 
-### Paso 3: Programar con la Cámara (Pestaña `🧩 Programar`)
+### Paso 3: Programar con la Cámara (Pestaña `🧩 Programar`, oculta)
 Tienes **tres formas** de programar usando visión por computadora:
 
 1. **Control en Vivo (Modo Reactivo):**
@@ -163,6 +165,6 @@ Tienes **tres formas** de programar usando visión por computadora:
    - Agrega bloques como **`🔁 Repetir N veces` / `🔚 Fin Repetir`**, **`👁️ Esperar Clase`** (pausa el programa hasta que la cámara detecte esa clase), **`❓ Si Cámara =`** (condicional en vivo), **`💬 Imprimir`**, **`🚦 Cambiar Estado`** y más.
    - Ejecuta con **▶ Ejecutar**, **⏭ Paso a paso** o **🔁 En Bucle**, observando el escenario interactivo y la **💻 Consola de Ejecución** en tiempo real.
 
-### Paso 4: Guardar y Compartir el Modelo (Pestaña `💾 Modelo & Móvil`)
+### Paso 4: Guardar y Compartir el Modelo (Pestaña `💾 Modelo & Móvil`, oculta)
 - El modelo se guarda automáticamente en **IndexedDB** al terminar de entrenar y se restaura al recargar la página.
 - Usa **⬇️ Exportar Modelo (.json)** para descargar tu red neuronal entrenada junto con tus clases y bloques de programación, y **⬆️ Importar Modelo (.json)** para cargarlo en tu teléfono u otro navegador.

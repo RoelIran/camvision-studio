@@ -92,7 +92,7 @@ class Store {
     this.listeners = new Map();
     const initialClasses = createDefaultClasses();
     this.state = {
-      activeTab: 'train',
+      activeTab: 'count',
       aiReady: false,
       aiBackend: 'cargando',
       modelTrained: false,

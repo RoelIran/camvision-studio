@@ -390,6 +390,8 @@ initProgramView({ showToast, startInferenceLoop });
 initCountView({ showToast });
 renderVirtualCardBars();
 renderEnvDiagnostics();
+// Sync the initial tab (person detection is the landing page) so its detector starts preloading.
+switchTab(store.state.activeTab);
 
 const aiStatusPill = document.getElementById('aiStatusPill');
 const aiStatusText = document.getElementById('aiStatusText');
