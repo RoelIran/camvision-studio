@@ -84,67 +84,137 @@
         <button id="dismissSecurityBanner" class="btn btn-sm" type="button">Entendido</button>
       </div>
 
-      <!-- TAB 1: CAPTURE & TRAIN -->
+      <!-- TAB: CAPTURE & TRAIN -->
       <section id="view-train" class="view-panel" aria-label="Captura y entrenamiento">
-        <div class="grid-trainer">
-          <!-- Left Column: Camera + Training Controls -->
-          <div class="stack">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">📷 Cámara de Captura</h2>
-                  <p class="card-subtitle">Captura muestras en ráfaga o sube fotos por clase</p>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Entrenar</h1>
+            <p class="page-subtitle">Enseña a la IA con tu cámara</p>
+          </div>
+          <span id="modelReadyPill" class="pill warn">
+            <span class="pill-dot"></span>
+            <span id="modelReadyText">Sin entrenar</span>
+          </span>
+        </div>
+
+        <ol id="trainSteps" class="steps" aria-label="Progreso del entrenamiento">
+          <li data-step="classes">1 Clases</li>
+          <li data-step="capture">2 Capturar</li>
+          <li data-step="train">3 Entrenar</li>
+        </ol>
+
+        <div class="grid-train">
+          <!-- Camera -->
+          <div class="card train-area-camera">
+            <div class="card-header">
+              <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg> Cámara</h2>
+              <span id="cameraModePill" class="pill info">
+                <span class="pill-dot"></span>
+                <span id="cameraModeText">Sin iniciar</span>
+              </span>
+            </div>
+
+            <div class="camera-stage" id="trainCameraStage">
+              <video id="trainVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
+              <canvas id="trainVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
+              <div id="trainCameraPlaceholder" class="camera-placeholder">
+                <svg class="ico placeholder-ico" aria-hidden="true"><use href="#i-camera"/></svg>
+                <div><strong>Activa tu cámara</strong> para capturar fotos de cada clase</div>
+                <div class="row" style="justify-content:center; margin-top:4px;">
+                  <button id="btnStartCameraTrain" class="btn btn-primary" type="button">Activar cámara</button>
+                  <button id="btnStartVirtualTrain" class="btn" type="button">Cámara virtual</button>
                 </div>
-                <span id="cameraModePill" class="pill info">
-                  <span class="pill-dot"></span>
-                  <span id="cameraModeText">Sin iniciar</span>
-                </span>
-              </div>
-
-              <div class="camera-stage" id="trainCameraStage">
-                <video id="trainVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
-                <canvas id="trainVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
-                <div id="trainCameraPlaceholder" class="camera-placeholder">
-                  <div style="font-size: 2.2rem;">🎥</div>
-                  <div><strong>Activa tu cámara</strong> para comenzar a capturar muestras</div>
-                  <div class="row" style="justify-content:center; margin-top:4px;">
-                    <button id="btnStartCameraTrain" class="btn btn-primary" type="button">Activar Cámara</button>
-                    <button id="btnStartVirtualTrain" class="btn" type="button">Cámara Virtual</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Virtual Camera Selector (shown when Virtual mode is active) -->
-              <div id="trainVirtualControls" class="hidden">
-                <div class="field-label" style="margin-top:10px;">Tarjeta visual activa (Cámara Virtual de prueba):</div>
-                <div class="virtual-cards-bar" data-virtual-bar></div>
-              </div>
-
-              <!-- Camera Controls Bar -->
-              <div class="row" style="margin-top: 12px;">
-                <button id="btnToggleCamTrain" class="btn btn-sm" type="button">🔄 Frontal/Trasera</button>
-                <select id="cameraSelectTrain" class="select" style="flex:1; min-width: 140px;" aria-label="Seleccionar cámara">
-                  <option value="">Cámara predeterminada</option>
-                </select>
-                <button id="btnToggleVirtualTrain" class="btn btn-sm" type="button">🧪 Virtual</button>
-                <button id="btnMirrorTrain" class="btn btn-sm" type="button" title="Invertir espejo">🪞 Espejo</button>
               </div>
             </div>
 
-            <!-- Training Card -->
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">🧠 Entrenamiento Profundo</h2>
-                  <p class="card-subtitle">Transfer Learning sobre MobileNet v2 + Dense/Dropout/Softmax</p>
-                </div>
-                <span id="modelReadyPill" class="pill warn">
-                  <span class="pill-dot"></span>
-                  <span id="modelReadyText">Sin entrenar</span>
-                </span>
-              </div>
+            <!-- Virtual Camera Selector (shown when Virtual mode is active) -->
+            <div id="trainVirtualControls" class="hidden">
+              <div class="field-label" style="margin-top:10px;">Tarjeta visual activa (cámara virtual de prueba):</div>
+              <div class="virtual-cards-bar" data-virtual-bar></div>
+            </div>
 
-              <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+            <!-- Camera Controls Bar -->
+            <div class="camera-controls">
+              <button id="btnToggleCamTrain" class="btn btn-sm" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-switch"/></svg> Frontal/Trasera
+              </button>
+              <select id="cameraSelectTrain" class="select" aria-label="Seleccionar cámara">
+                <option value="">Cámara predeterminada</option>
+              </select>
+              <button id="btnToggleVirtualTrain" class="btn btn-sm" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> Virtual
+              </button>
+              <button id="btnMirrorTrain" class="btn btn-sm" type="button" title="Invertir espejo">
+                <svg class="ico" aria-hidden="true"><use href="#i-flip"/></svg> Espejo
+              </button>
+            </div>
+          </div>
+
+          <!-- Classes -->
+          <div class="card train-area-classes">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg> Tus clases</h2>
+                <p class="card-subtitle">Mantén presionado <strong>Capturar</strong> o sube fotos para cada clase</p>
+              </div>
+            </div>
+
+            <div id="classListContainer" class="class-list"></div>
+
+            <div class="action-row">
+              <button id="btnAddClass" class="btn btn-dashed" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Agregar clase
+              </button>
+              <button id="btnResetAllClasses" class="btn btn-danger" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg> Reiniciar todo
+              </button>
+            </div>
+          </div>
+
+          <!-- Training -->
+          <div class="card train-area-train">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-cpu"/></svg> Entrenamiento</h2>
+                <p class="card-subtitle">Transfer learning sobre MobileNet v2</p>
+              </div>
+            </div>
+
+            <button id="btnTrainModel" class="btn btn-primary btn-lg btn-block" type="button" disabled>
+              <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg> Entrenar modelo
+            </button>
+            <p id="trainStatusLabel" class="train-hint" role="status" aria-live="polite">Captura al menos 2 clases (≥ 4 muestras c/u)</p>
+
+            <div style="margin: 12px 0 10px;">
+              <div class="row-between" style="font-size:0.8rem; margin-bottom:5px;">
+                <span style="color:var(--text-secondary);">Progreso</span>
+                <span id="trainEpochLabel" style="font-family:var(--font-mono); color:var(--accent-primary);">0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div id="trainProgressFill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom: 10px;">
+              <div class="metric-box">
+                <div class="metric-label">Pérdida (Loss)</div>
+                <div id="metricLoss" class="metric-value">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Precisión</div>
+                <div id="metricAcc" class="metric-value">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Muestras</div>
+                <div id="metricSamples" class="metric-value">0</div>
+              </div>
+            </div>
+
+            <canvas id="trainingChart" class="chart-canvas" width="440" height="165"></canvas>
+
+            <details class="advanced">
+              <summary>Ajustes de entrenamiento <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></summary>
+              <div class="grid-2" style="gap:10px; margin-top:6px;">
                 <div>
                   <label class="field-label" for="inputEpochs">Épocas: <strong id="lblEpochs">20</strong></label>
                   <input id="inputEpochs" class="range-slider" type="range" min="5" max="60" step="5" value="20" />
@@ -158,59 +228,10 @@
                   </select>
                 </div>
               </div>
-
-              <div class="row" style="margin-bottom: 12px;">
-                <button id="btnTrainModel" class="btn btn-primary btn-lg" style="flex:1;" type="button" disabled>
-                  🚀 Entrenar Modelo
-                </button>
-                <button id="btnQuickDemo" class="btn btn-sm" type="button" title="Genera muestras rápidas con Cámara Virtual y entrena automáticamente">
-                  ⚡ Demo Rápida
-                </button>
-              </div>
-
-              <div style="margin-bottom: 10px;">
-                <div class="row-between" style="font-size:0.8rem; margin-bottom:5px;">
-                  <span id="trainStatusLabel" style="color:var(--text-secondary);">Captura al menos 2 clases (≥ 4 muestras c/u)</span>
-                  <span id="trainEpochLabel" style="font-family:var(--font-mono); color:var(--accent-primary);">0 / 0</span>
-                </div>
-                <div class="progress-track">
-                  <div id="trainProgressFill" class="progress-fill"></div>
-                </div>
-              </div>
-
-              <div class="metrics-grid" style="margin-bottom: 10px;">
-                <div class="metric-box">
-                  <div class="metric-label">Pérdida (Loss)</div>
-                  <div id="metricLoss" class="metric-value">--</div>
-                </div>
-                <div class="metric-box">
-                  <div class="metric-label">Precisión</div>
-                  <div id="metricAcc" class="metric-value">--</div>
-                </div>
-                <div class="metric-box">
-                  <div class="metric-label">Muestras</div>
-                  <div id="metricSamples" class="metric-value">0</div>
-                </div>
-              </div>
-
-              <canvas id="trainingChart" class="chart-canvas" width="440" height="165"></canvas>
-            </div>
-          </div>
-
-          <!-- Right Column: Classes Manager -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">🏷️ Clases y Muestras</h2>
-                <p class="card-subtitle">Mantén presionado <strong>"Capturar Ráfaga"</strong> o sube fotos para cada clase</p>
-              </div>
-              <div class="row">
-                <button id="btnAddClass" class="btn btn-primary btn-sm" type="button">+ Nueva Clase</button>
-                <button id="btnResetAllClasses" class="btn btn-danger btn-sm" type="button">↺ Reiniciar Todo</button>
-              </div>
-            </div>
-
-            <div id="classListContainer" class="class-list"></div>
+              <button id="btnQuickDemo" class="btn btn-block" style="margin-top:10px;" type="button" title="Genera muestras con la cámara virtual y entrena automáticamente">
+                <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg> Demo rápida (sin cámara)
+              </button>
+            </details>
           </div>
         </div>
       </section>
