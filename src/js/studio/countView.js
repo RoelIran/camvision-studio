@@ -504,7 +504,7 @@ export function initCountView({ showToast }) {
     drawCountChart(el.chart, timeline);
     stopRun('Completado');
     showToast(
-      `Video analizado: ${tracker.uniqueCount} personas distintas (máx. ${tracker.maxSimultaneous} a la vez).`,
+      `Video analizado: ${tracker.uniqueCount} peatones distintos (máx. ${tracker.maxSimultaneous} a la vez).`,
       'ok',
       6000
     );
@@ -563,7 +563,7 @@ export function initCountView({ showToast }) {
       imageFrame.getContext('2d').drawImage(frame, 0, 0);
       const detections = await analyzeImageFrame(imageFrame, myRun);
       if (detections) {
-        showToast(`Personas detectadas: ${detections.length}`, 'ok');
+        showToast(`Peatones detectados: ${detections.length}`, 'ok');
       }
     } catch (err) {
       if (myRun !== runId) return;
@@ -592,13 +592,13 @@ export function initCountView({ showToast }) {
   // ---------- Exportar CSV ----------
   el.btnCsv.addEventListener('click', () => {
     if (!timeline.length) return;
-    const rows = ['tiempo_s,personas_en_escena,personas_distintas_acumuladas'];
+    const rows = ['tiempo_s,peatones_en_escena,peatones_distintos_acumulados'];
     for (const p of timeline) rows.push(`${p.t.toFixed(3)},${p.inScene},${p.unique}`);
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `conteo-personas-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+    a.download = `conteo-peatones-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });

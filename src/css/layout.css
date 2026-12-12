@@ -34,6 +34,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
 }
 
 .brand-logo {
@@ -47,6 +48,9 @@
   font-size: 1.05rem;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .brand-badge {
@@ -100,6 +104,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 46%;
+}
+
+.header-status .pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Main Content */
@@ -276,5 +288,21 @@
 @media (min-width: 1180px) {
   .grid-trainer.grid-count {
     grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  }
+}
+
+/* Narrow phones: the AI status pill collapses to its colored dot so the app
+   name fits; the text stays available to assistive technology. */
+@media (max-width: 520px) {
+  .header-status .pill {
+    padding: 8px;
+  }
+  .header-status .pill #aiStatusText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

@@ -883,3 +883,21 @@
   background: var(--accent-gradient);
   transition: width 0.15s linear;
 }
+
+/* Line icons (sprite in index.html, helper in src/js/utils/icons.js) */
+.ico {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-nav-btn .nav-icon .ico {
+  width: 24px;
+  height: 24px;
+}

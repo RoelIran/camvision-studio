@@ -1,11 +1,11 @@
 {
-  "name": "CamVision Studio",
-  "short_name": "CamVision",
-  "description": "Entrena redes neuronales con tu cámara y programa acciones visuales en tiempo real desde el celular.",
+  "name": "Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026",
+  "short_name": "Detección UCV",
+  "description": "Detección y conteo automatizado de peatones con YOLO11n, en el navegador. Universidad César Vallejo.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0f172a",
+  "background_color": "#ededed",
+  "theme_color": "#ededed",
   "orientation": "portrait-primary",
   "icons": [
     {

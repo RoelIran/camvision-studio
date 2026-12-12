@@ -3,32 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="CamVision Studio: entrena redes neuronales con tu cámara, detecta en vivo desde el celular y programa acciones visuales con gestos y objetos." />
-  <title>CamVision Studio — IA Visual y Programación con Cámara</title>
+  <meta name="theme-color" content="#ededed" />
+  <meta name="description" content="Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026. Universidad César Vallejo." />
+  <title>Detección de peatones — Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./src/css/tokens.css" />
   <link rel="stylesheet" href="./src/css/layout.css" />
   <link rel="stylesheet" href="./src/css/components.css" />
 </head>
 <body>
+  <!-- Line icon sprite (Lucide-style geometry, ISC license). Use: <svg class="ico"><use href="#i-NAME"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+      <symbol id="i-switch" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m16 7 4 5-4 5V7z"/><path d="m8 7-4 5 4 5V7z"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+    </defs>
+  </svg>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-inner">
         <div class="brand">
-          <img src="./assets/icon.svg" alt="CamVision Studio" class="brand-logo" />
-          <span class="brand-title">CamVision Studio</span>
-          <span class="brand-badge">TF.js · MobileNet v2</span>
+          <img src="./assets/ucv-logo.svg" alt="Universidad César Vallejo" class="brand-logo" />
+          <span class="brand-title">Detección de peatones</span>
+          <span class="brand-badge">UCV · YOLO11n</span>
         </div>
 
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <button class="nav-tab active" data-tab="count" type="button">👥 Detectar</button>
-          <button class="nav-tab" data-tab="train" type="button">📸 Entrenar</button>
+          <button class="nav-tab active" data-tab="count" type="button"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg> Detectar</button>
+          <button class="nav-tab" data-tab="train" type="button"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg> Entrenar</button>
           <!-- Hidden tabs: kept in code, not exposed in the UI -->
           <button class="nav-tab hidden" data-tab="live" type="button">🎯 Clasificar</button>
           <button class="nav-tab hidden" data-tab="program" type="button">🧩 Programar</button>
@@ -49,7 +78,7 @@
       <!-- Dynamic HTTPS / Permission Banner -->
       <div id="securityBanner" class="alert warn hidden" role="status">
         <div>
-          <strong>⚠️ Cámara protegida por HTTPS:</strong>
+          <strong><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> Cámara protegida por HTTPS:</strong>
           <span id="securityBannerText">Los navegadores móviles requieren HTTPS (o localhost) para usar la cámara en vivo. Puedes publicar el proyecto en Vercel/Netlify o usar el modo de subida de imágenes / cámara virtual.</span>
         </div>
         <button id="dismissSecurityBanner" class="btn btn-sm" type="button">Entendido</button>
@@ -728,11 +757,11 @@
     <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Navegación móvil">
       <button class="bottom-nav-btn active" data-tab="count" type="button">
-        <span class="nav-icon">👥</span>
+        <span class="nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>
         <span>Detectar</span>
       </button>
       <button class="bottom-nav-btn" data-tab="train" type="button">
-        <span class="nav-icon">📸</span>
+        <span class="nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>
         <span>Entrenar</span>
       </button>
       <!-- Hidden tabs: kept in code, not exposed in the UI -->
