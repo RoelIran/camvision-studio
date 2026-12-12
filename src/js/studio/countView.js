@@ -18,6 +18,25 @@ const MAX_FRAME_SIDE = 960;
 const MAX_TIMELINE = 20000;
 const LOW_SCORE_FLOOR = 0.1;
 
+/**
+ * "Modo de detección" presets: they only fill the existing advanced controls.
+ * "equilibrado" equals the previous defaults, so the default behavior is unchanged.
+ */
+export const DETECTION_PRESETS = {
+  rapido: { inputSize: 320, sampleFps: 5 },
+  equilibrado: { inputSize: 640, sampleFps: 10 },
+  preciso: { inputSize: 640, sampleFps: 15 },
+};
+
+/** Returns the preset key matching these settings, or null when they were customized. */
+export function matchPreset(inputSize, sampleFps) {
+  return (
+    Object.keys(DETECTION_PRESETS).find(
+      (key) => DETECTION_PRESETS[key].inputSize === inputSize && DETECTION_PRESETS[key].sampleFps === sampleFps
+    ) || null
+  );
+}
+
 export function initCountView({ showToast }) {
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -57,7 +76,10 @@ export function initCountView({ showToast }) {
     minHitsVal: $('countMinHitsVal'),
     maxAge: $('countMaxAge'),
     maxAgeVal: $('countMaxAgeVal'),
+    presetHint: $('countPresetHint'),
   };
+  const presetButtons = Array.from(document.querySelectorAll('#view-count [data-preset]'));
+  const sourceButtons = Array.from(document.querySelectorAll('#view-count [data-source]'));
 
   const displayCtx = el.canvas.getContext('2d');
   const frameCanvas = document.createElement('canvas');
@@ -108,6 +130,31 @@ export function initCountView({ showToast }) {
   });
   applySettings();
 
+  // ---------- Modo de detección (presets) ----------
+  function syncPresetButtons() {
+    const s = settings();
+    const active = matchPreset(s.inputSize, s.sampleFps);
+    presetButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.preset === active)));
+    if (el.presetHint) {
+      el.presetHint.textContent =
+        `${s.inputSize} px de entrada · video a ${s.sampleFps} cuadros/s` + (active ? '' : ' · personalizado');
+    }
+  }
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = DETECTION_PRESETS[btn.dataset.preset];
+      if (!preset) return;
+      el.sampleFps.value = String(preset.sampleFps);
+      el.inputSize.value = String(preset.inputSize);
+      // Same path as a manual change: re-analyzes a loaded photo and re-syncs the buttons.
+      el.inputSize.dispatchEvent(new Event('change'));
+    });
+  });
+  el.inputSize.addEventListener('change', syncPresetButtons);
+  el.sampleFps.addEventListener('change', syncPresetButtons);
+  syncPresetButtons();
+
   // ---------- Modelo ----------
   function setPill(kind, text) {
     el.pill.className = `pill ${kind}`;
@@ -145,6 +192,7 @@ export function initCountView({ showToast }) {
     el.btnSwitchCam.classList.toggle('hidden', kind !== 'camera');
     el.progressWrap.classList.toggle('hidden', kind !== 'video');
     el.btnCsv.disabled = true;
+    sourceButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.source === kind));
     return runId;
   }
 

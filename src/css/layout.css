@@ -273,6 +273,8 @@
   .grid-program {
     grid-template-columns: 380px minmax(0, 1fr);
     align-items: start;
+  }  .grid-trainer.grid-count {
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
   }
 }
 
