@@ -12,7 +12,7 @@
   top: 0;
   z-index: 40;
   height: var(--header-height);
-  background: rgba(7, 11, 20, 0.85);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
@@ -34,14 +34,13 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 26px;
+  height: 32px;
   flex-shrink: 0;
-  box-shadow: var(--accent-glow);
 }
 
 .brand-title {
@@ -49,6 +48,9 @@
   font-size: 1.05rem;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .brand-badge {
@@ -56,9 +58,9 @@
   font-weight: 600;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(99, 102, 241, 0.2);
-  color: #c7d2fe;
-  border: 1px solid rgba(129, 140, 248, 0.35);
+  background: var(--info-bg);
+  color: var(--ucv-blue);
+  border: 1px solid rgba(0, 43, 157, 0.25);
   display: none;
 }
 
@@ -67,7 +69,7 @@
   display: none;
   align-items: center;
   gap: 6px;
-  background: rgba(15, 23, 42, 0.7);
+  background: var(--bg-elevated);
   padding: 4px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
@@ -89,7 +91,7 @@
 
 .nav-tab:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(36, 54, 89, 0.06);
 }
 
 .nav-tab.active {
@@ -102,6 +104,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 46%;
+}
+
+.header-status .pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Main Content */
@@ -183,12 +193,14 @@
   z-index: 45;
   height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgba(7, 11, 20, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-subtle);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* One equal column per visible tab (hidden tabs take no slot) */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .bottom-nav-btn {
@@ -213,7 +225,11 @@
 }
 
 .bottom-nav-btn.active {
-  color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.bottom-nav-btn.active .nav-icon {
+  color: var(--ucv-red);
 }
 
 .bottom-nav-btn.active::before {
@@ -257,6 +273,8 @@
   .grid-program {
     grid-template-columns: 380px minmax(0, 1fr);
     align-items: start;
+  }  .grid-trainer.grid-count {
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
   }
 }
 
@@ -272,5 +290,21 @@
 @media (min-width: 1180px) {
   .grid-trainer.grid-count {
     grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  }
+}
+
+/* Narrow phones: the AI status pill collapses to its colored dot so the app
+   name fits; the text stays available to assistive technology. */
+@media (max-width: 520px) {
+  .header-status .pill {
+    padding: 8px;
+  }
+  .header-status .pill #aiStatusText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

@@ -18,10 +18,32 @@ const MAX_FRAME_SIDE = 960;
 const MAX_TIMELINE = 20000;
 const LOW_SCORE_FLOOR = 0.1;
 
-export function initCountView({ showToast }) {
+/**
+ * "Modo de detección" presets: they only fill the existing advanced controls.
+ * "equilibrado" equals the previous defaults, so the default behavior is unchanged.
+ */
+export const DETECTION_PRESETS = {
+  rapido: { inputSize: 320, sampleFps: 5 },
+  equilibrado: { inputSize: 640, sampleFps: 10 },
+  preciso: { inputSize: 640, sampleFps: 15 },
+};
+
+/** Returns the preset key matching these settings, or null when they were customized. */
+export function matchPreset(inputSize, sampleFps) {
+  return (
+    Object.keys(DETECTION_PRESETS).find(
+      (key) => DETECTION_PRESETS[key].inputSize === inputSize && DETECTION_PRESETS[key].sampleFps === sampleFps
+    ) || null
+  );
+}
+
+export function initCountView({ showToast, onDetectorProgress = null, onDetectorReady = null, onDetectorError = null }) {
   const $ = (id) => document.getElementById(id);
   const el = {
     pill: $('countModelPill'),
+    modelError: $('countModelError'),
+    modelErrorDetail: $('countModelErrorDetail'),
+    btnModelRetry: $('btnCountModelRetry'),
     pillText: $('countModelText'),
     btnCamera: $('btnCountCamera'),
     btnSwitchCam: $('btnCountSwitchCam'),
@@ -57,7 +79,10 @@ export function initCountView({ showToast }) {
     minHitsVal: $('countMinHitsVal'),
     maxAge: $('countMaxAge'),
     maxAgeVal: $('countMaxAgeVal'),
+    presetHint: $('countPresetHint'),
   };
+  const presetButtons = Array.from(document.querySelectorAll('#view-count [data-preset]'));
+  const sourceButtons = Array.from(document.querySelectorAll('#view-count [data-source]'));
 
   const displayCtx = el.canvas.getContext('2d');
   const frameCanvas = document.createElement('canvas');
@@ -108,26 +133,71 @@ export function initCountView({ showToast }) {
   });
   applySettings();
 
+  // ---------- Modo de detección (presets) ----------
+  function syncPresetButtons() {
+    const s = settings();
+    const active = matchPreset(s.inputSize, s.sampleFps);
+    presetButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.preset === active)));
+    if (el.presetHint) {
+      el.presetHint.textContent =
+        `${s.inputSize} px de entrada · video a ${s.sampleFps} cuadros/s` + (active ? '' : ' · personalizado');
+    }
+  }
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = DETECTION_PRESETS[btn.dataset.preset];
+      if (!preset) return;
+      el.sampleFps.value = String(preset.sampleFps);
+      el.inputSize.value = String(preset.inputSize);
+      // Same path as a manual change: re-analyzes a loaded photo and re-syncs the buttons.
+      el.inputSize.dispatchEvent(new Event('change'));
+    });
+  });
+  el.inputSize.addEventListener('change', syncPresetButtons);
+  el.sampleFps.addEventListener('change', syncPresetButtons);
+  syncPresetButtons();
+
   // ---------- Modelo ----------
   function setPill(kind, text) {
     el.pill.className = `pill ${kind}`;
     el.pillText.textContent = text;
   }
 
+  // Visible notice while the detector is unavailable (the page head with the pill is hidden).
+  function setModelError(err) {
+    el.modelError.hidden = !err;
+    if (err) {
+      el.modelErrorDetail.textContent = `${err.message || 'Error desconocido'} · No se pueden contar peatones hasta que cargue.`;
+    }
+  }
+
+  el.btnModelRetry.addEventListener('click', () => {
+    ensureDetector().catch(() => {});
+  });
+
   async function ensureDetector() {
-    if (personDetector.isReady()) return;
+    setModelError(null);
+    if (personDetector.isReady()) {
+      onDetectorReady?.(personDetector.info());
+      return;
+    }
     setPill('warn', `Cargando ${DETECTOR_LABEL}...`);
     try {
       const info = await personDetector.load({
-        onProgress: (msg) => {
+        onProgress: (msg, pct) => {
           setPill('warn', msg);
           el.stateChip.textContent = msg;
+          onDetectorProgress?.(msg, pct);
         },
       });
       setPill('ok', `${DETECTOR_LABEL} · ${info.provider.toUpperCase()}`);
+      onDetectorReady?.(info);
     } catch (err) {
       setPill('err', 'Error al cargar modelo');
+      setModelError(err);
       showToast(err.message, 'err', 7000);
+      onDetectorError?.(err);
       throw err;
     }
   }
@@ -145,6 +215,7 @@ export function initCountView({ showToast }) {
     el.btnSwitchCam.classList.toggle('hidden', kind !== 'camera');
     el.progressWrap.classList.toggle('hidden', kind !== 'video');
     el.btnCsv.disabled = true;
+    sourceButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.source === kind));
     return runId;
   }
 
@@ -504,7 +575,7 @@ export function initCountView({ showToast }) {
     drawCountChart(el.chart, timeline);
     stopRun('Completado');
     showToast(
-      `Video analizado: ${tracker.uniqueCount} personas distintas (máx. ${tracker.maxSimultaneous} a la vez).`,
+      `Video analizado: ${tracker.uniqueCount} peatones distintos (máx. ${tracker.maxSimultaneous} a la vez).`,
       'ok',
       6000
     );
@@ -563,7 +634,7 @@ export function initCountView({ showToast }) {
       imageFrame.getContext('2d').drawImage(frame, 0, 0);
       const detections = await analyzeImageFrame(imageFrame, myRun);
       if (detections) {
-        showToast(`Personas detectadas: ${detections.length}`, 'ok');
+        showToast(`Peatones detectados: ${detections.length}`, 'ok');
       }
     } catch (err) {
       if (myRun !== runId) return;
@@ -592,16 +663,21 @@ export function initCountView({ showToast }) {
   // ---------- Exportar CSV ----------
   el.btnCsv.addEventListener('click', () => {
     if (!timeline.length) return;
-    const rows = ['tiempo_s,personas_en_escena,personas_distintas_acumuladas'];
+    const rows = ['tiempo_s,peatones_en_escena,peatones_distintos_acumulados'];
     for (const p of timeline) rows.push(`${p.t.toFixed(3)},${p.inScene},${p.unique}`);
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `conteo-personas-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+    a.download = `conteo-peatones-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
   drawCountChart(el.chart, timeline);
+
+  return {
+    /** Loads YOLO11n (no-op when ready); used by the preload screen's "Reintentar". */
+    loadDetector: () => ensureDetector(),
+  };
 }

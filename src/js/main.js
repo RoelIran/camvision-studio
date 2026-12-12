@@ -6,11 +6,13 @@
 
 import { store, createDefaultMappings } from './state/store.js';
 import { cameraManager, VIRTUAL_CARDS } from './camera/cameraManager.js';
+import { icon } from './utils/icons.js';
 import { visionEngine } from './ml/visionEngine.js';
 import { initTrainerView } from './studio/trainerView.js';
 import { initLiveView } from './studio/liveView.js';
 import { initProgramView } from './studio/programView.js';
 import { initCountView } from './studio/countView.js';
+import { createSplash } from './studio/splash.js';
 
 // --- Toast Utility ---
 const toastContainer = document.getElementById('toastContainer');
@@ -87,7 +89,7 @@ function renderVirtualCardBars() {
     bar.innerHTML = VIRTUAL_CARDS.map(
       (c) => `
       <button type="button" class="virtual-card-btn ${cameraManager.virtualCardId === c.id ? 'active' : ''}" data-vcard="${c.id}">
-        <span>${c.icon}</span><span>${c.label}</span>
+        ${icon(c.icon)}<span>${c.label}</span>
       </button>
     `
     ).join('');
@@ -387,9 +389,19 @@ function renderEnvDiagnostics() {
 initTrainerView({ showToast, onModelSaved: refreshStorageStatus });
 initLiveView({ showToast, switchTab, startInferenceLoop, stopInferenceLoop });
 initProgramView({ showToast, startInferenceLoop });
-initCountView({ showToast });
+// Preload screen: follows the YOLO11n load started by the landing tab (Detectar).
+const splash = createSplash({ onSkip: () => switchTab('train') });
+const countView = initCountView({
+  showToast,
+  onDetectorProgress: splash.progress,
+  onDetectorReady: splash.done,
+  onDetectorError: splash.fail,
+});
+splash.setRetry(() => countView.loadDetector().catch(() => {}));
 renderVirtualCardBars();
 renderEnvDiagnostics();
+// Sync the initial tab (person detection is the landing page) so its detector starts preloading.
+switchTab(store.state.activeTab);
 
 const aiStatusPill = document.getElementById('aiStatusPill');
 const aiStatusText = document.getElementById('aiStatusText');

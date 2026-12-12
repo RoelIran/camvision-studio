@@ -3,35 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="description" content="CamVision Studio: entrena redes neuronales con tu cámara, detecta en vivo desde el celular y programa acciones visuales con gestos y objetos." />
-  <title>CamVision Studio — IA Visual y Programación con Cámara</title>
+  <meta name="theme-color" content="#ededed" />
+  <meta name="description" content="Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026. Universidad César Vallejo." />
+  <title>Detección de peatones — Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./src/css/tokens.css" />
   <link rel="stylesheet" href="./src/css/layout.css" />
   <link rel="stylesheet" href="./src/css/components.css" />
 </head>
 <body>
+  <!-- Line icon sprite (Lucide-style geometry, ISC license). Use: <svg class="ico"><use href="#i-NAME"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+      <symbol id="i-switch" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+      <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m16 7 4 5-4 5V7z"/><path d="m8 7-4 5 4 5V7z"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><circle cx="7" cy="7" r="1.5"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+      <symbol id="i-turn-right" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></symbol>
+      <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></symbol>
+      <symbol id="i-octagon" viewBox="0 0 24 24"><path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z"/><path d="M12 8v4M12 16h.01"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Preload screen (src/js/studio/splash.js): hides once the pedestrian detector is ready -->
+  <div id="splash" class="splash" aria-busy="true">
+    <span class="splash-stripes top" aria-hidden="true"></span>
+    <span class="splash-stripes bottom" aria-hidden="true"></span>
+    <div class="splash-brand">
+      <div class="splash-badge">
+        <img src="./assets/ucv-logo.svg" alt="Logo Universidad César Vallejo" width="56" height="68" />
+      </div>
+      <p class="splash-wordmark">UCV</p>
+      <p class="splash-uni">Universidad César Vallejo</p>
+      <div class="splash-divider" aria-hidden="true"></div>
+      <h1 class="splash-app">Detección de peatones
+        <small>Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</small>
+      </h1>
+    </div>
+
+    <div class="splash-loader">
+      <div class="splash-bar" role="progressbar" aria-label="Cargando el detector de peatones" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="splash-bar-fill"></div>
+      </div>
+      <div class="splash-status" role="status" aria-live="polite">
+        <span class="splash-status-text">Preparando la app…</span>
+        <b class="splash-status-pct">0%</b>
+      </div>
+      <ul class="splash-steps">
+        <li data-splash-step="runtime">Motor de IA (ONNX Runtime)</li>
+        <li data-splash-step="model">Detector de peatones YOLO11n</li>
+        <li data-splash-step="prepare">Preparando la red neuronal</li>
+      </ul>
+      <p class="splash-privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Todo se procesa en tu teléfono. Solo la primera vez tarda más.</p>
+    </div>
+
+    <div class="splash-error" role="alert" hidden>
+      <h2><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> No se pudo cargar el detector</h2>
+      <p class="splash-error-detail"></p>
+      <div class="splash-actions">
+        <button class="btn btn-primary btn-lg" type="button" data-splash-retry>
+          <svg class="ico" aria-hidden="true"><use href="#i-retry"/></svg> Reintentar
+        </button>
+        <button class="btn btn-lg" type="button" data-splash-skip>Continuar a Entrenar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-inner">
         <div class="brand">
-          <img src="./assets/icon.svg" alt="CamVision Studio" class="brand-logo" />
-          <span class="brand-title">CamVision Studio</span>
-          <span class="brand-badge">TF.js · MobileNet v2</span>
+          <img src="./assets/ucv-logo.svg" alt="Universidad César Vallejo" class="brand-logo" />
+          <span class="brand-title">Detección de peatones</span>
+          <span class="brand-badge">UCV · YOLO11n</span>
         </div>
 
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <button class="nav-tab active" data-tab="train" type="button">📸 Entrenar</button>
-          <button class="nav-tab" data-tab="live" type="button">🎯 Detectar</button>
-          <button class="nav-tab" data-tab="count" type="button">👥 Contar</button>
-          <button class="nav-tab" data-tab="program" type="button">🧩 Programar</button>
-          <button class="nav-tab" data-tab="model" type="button">💾 Modelo &amp; Móvil</button>
+          <button class="nav-tab active" data-tab="count" type="button"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg> Detectar</button>
+          <button class="nav-tab" data-tab="train" type="button"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg> Entrenar</button>
+          <!-- Hidden tabs: kept in code, not exposed in the UI -->
+          <button class="nav-tab hidden" data-tab="live" type="button">🎯 Clasificar</button>
+          <button class="nav-tab hidden" data-tab="program" type="button">🧩 Programar</button>
+          <button class="nav-tab hidden" data-tab="model" type="button">💾 Modelo &amp; Móvil</button>
         </nav>
 
         <div class="header-status">
@@ -48,73 +126,143 @@
       <!-- Dynamic HTTPS / Permission Banner -->
       <div id="securityBanner" class="alert warn hidden" role="status">
         <div>
-          <strong>⚠️ Cámara protegida por HTTPS:</strong>
+          <strong><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> Cámara protegida por HTTPS:</strong>
           <span id="securityBannerText">Los navegadores móviles requieren HTTPS (o localhost) para usar la cámara en vivo. Puedes publicar el proyecto en Vercel/Netlify o usar el modo de subida de imágenes / cámara virtual.</span>
         </div>
         <button id="dismissSecurityBanner" class="btn btn-sm" type="button">Entendido</button>
       </div>
 
-      <!-- TAB 1: CAPTURE & TRAIN -->
-      <section id="view-train" class="view-panel active" aria-label="Captura y entrenamiento">
-        <div class="grid-trainer">
-          <!-- Left Column: Camera + Training Controls -->
-          <div class="stack">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">📷 Cámara de Captura</h2>
-                  <p class="card-subtitle">Captura muestras en ráfaga o sube fotos por clase</p>
+      <!-- TAB: CAPTURE & TRAIN -->
+      <section id="view-train" class="view-panel" aria-label="Captura y entrenamiento">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Entrenar</h1>
+            <p class="page-subtitle">Enseña a la IA con tu cámara</p>
+          </div>
+          <span id="modelReadyPill" class="pill warn">
+            <span class="pill-dot"></span>
+            <span id="modelReadyText">Sin entrenar</span>
+          </span>
+        </div>
+
+        <ol id="trainSteps" class="steps" aria-label="Progreso del entrenamiento">
+          <li data-step="classes">1 Clases</li>
+          <li data-step="capture">2 Capturar</li>
+          <li data-step="train">3 Entrenar</li>
+        </ol>
+
+        <div class="grid-train">
+          <!-- Camera -->
+          <div class="card train-area-camera">
+            <div class="card-header">
+              <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg> Cámara</h2>
+              <span id="cameraModePill" class="pill info">
+                <span class="pill-dot"></span>
+                <span id="cameraModeText">Sin iniciar</span>
+              </span>
+            </div>
+
+            <div class="camera-stage" id="trainCameraStage">
+              <video id="trainVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
+              <canvas id="trainVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
+              <div id="trainCameraPlaceholder" class="camera-placeholder">
+                <svg class="ico placeholder-ico" aria-hidden="true"><use href="#i-camera"/></svg>
+                <div><strong>Activa tu cámara</strong> para capturar fotos de cada clase</div>
+                <div class="row" style="justify-content:center; margin-top:4px;">
+                  <button id="btnStartCameraTrain" class="btn btn-primary" type="button">Activar cámara</button>
+                  <button id="btnStartVirtualTrain" class="btn" type="button">Cámara virtual</button>
                 </div>
-                <span id="cameraModePill" class="pill info">
-                  <span class="pill-dot"></span>
-                  <span id="cameraModeText">Sin iniciar</span>
-                </span>
-              </div>
-
-              <div class="camera-stage" id="trainCameraStage">
-                <video id="trainVideo" class="camera-video mirrored hidden" autoplay playsinline muted></video>
-                <canvas id="trainVirtualCanvas" class="camera-virtual-canvas hidden" width="480" height="360"></canvas>
-                <div id="trainCameraPlaceholder" class="camera-placeholder">
-                  <div style="font-size: 2.2rem;">🎥</div>
-                  <div><strong>Activa tu cámara</strong> para comenzar a capturar muestras</div>
-                  <div class="row" style="justify-content:center; margin-top:4px;">
-                    <button id="btnStartCameraTrain" class="btn btn-primary" type="button">Activar Cámara</button>
-                    <button id="btnStartVirtualTrain" class="btn" type="button">Cámara Virtual</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Virtual Camera Selector (shown when Virtual mode is active) -->
-              <div id="trainVirtualControls" class="hidden">
-                <div class="field-label" style="margin-top:10px;">Tarjeta visual activa (Cámara Virtual de prueba):</div>
-                <div class="virtual-cards-bar" data-virtual-bar></div>
-              </div>
-
-              <!-- Camera Controls Bar -->
-              <div class="row" style="margin-top: 12px;">
-                <button id="btnToggleCamTrain" class="btn btn-sm" type="button">🔄 Frontal/Trasera</button>
-                <select id="cameraSelectTrain" class="select" style="flex:1; min-width: 140px;" aria-label="Seleccionar cámara">
-                  <option value="">Cámara predeterminada</option>
-                </select>
-                <button id="btnToggleVirtualTrain" class="btn btn-sm" type="button">🧪 Virtual</button>
-                <button id="btnMirrorTrain" class="btn btn-sm" type="button" title="Invertir espejo">🪞 Espejo</button>
               </div>
             </div>
 
-            <!-- Training Card -->
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2 class="card-title">🧠 Entrenamiento Profundo</h2>
-                  <p class="card-subtitle">Transfer Learning sobre MobileNet v2 + Dense/Dropout/Softmax</p>
-                </div>
-                <span id="modelReadyPill" class="pill warn">
-                  <span class="pill-dot"></span>
-                  <span id="modelReadyText">Sin entrenar</span>
-                </span>
-              </div>
+            <!-- Virtual Camera Selector (shown when Virtual mode is active) -->
+            <div id="trainVirtualControls" class="hidden">
+              <div class="field-label" style="margin-top:10px;">Tarjeta visual activa (cámara virtual de prueba):</div>
+              <div class="virtual-cards-bar" data-virtual-bar></div>
+            </div>
 
-              <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+            <!-- Camera Controls Bar -->
+            <div class="camera-controls">
+              <button id="btnToggleCamTrain" class="btn btn-sm" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-switch"/></svg> Frontal/Trasera
+              </button>
+              <select id="cameraSelectTrain" class="select" aria-label="Seleccionar cámara">
+                <option value="">Cámara predeterminada</option>
+              </select>
+              <button id="btnToggleVirtualTrain" class="btn btn-sm" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg> Virtual
+              </button>
+              <button id="btnMirrorTrain" class="btn btn-sm" type="button" title="Invertir espejo">
+                <svg class="ico" aria-hidden="true"><use href="#i-flip"/></svg> Espejo
+              </button>
+            </div>
+          </div>
+
+          <!-- Classes -->
+          <div class="card train-area-classes">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg> Tus clases</h2>
+                <p class="card-subtitle">Mantén presionado <strong>Capturar</strong> o sube fotos para cada clase</p>
+              </div>
+            </div>
+
+            <div id="classListContainer" class="class-list"></div>
+
+            <div class="action-row">
+              <button id="btnAddClass" class="btn btn-dashed" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Agregar clase
+              </button>
+              <button id="btnResetAllClasses" class="btn btn-danger" type="button">
+                <svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg> Reiniciar todo
+              </button>
+            </div>
+          </div>
+
+          <!-- Training -->
+          <div class="card train-area-train">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-cpu"/></svg> Entrenamiento</h2>
+                <p class="card-subtitle">Transfer learning sobre MobileNet v2</p>
+              </div>
+            </div>
+
+            <button id="btnTrainModel" class="btn btn-primary btn-lg btn-block" type="button" disabled>
+              <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg> Entrenar modelo
+            </button>
+            <p id="trainStatusLabel" class="train-hint" role="status" aria-live="polite">Captura al menos 2 clases (≥ 4 muestras c/u)</p>
+
+            <div style="margin: 12px 0 10px;">
+              <div class="row-between" style="font-size:0.8rem; margin-bottom:5px;">
+                <span style="color:var(--text-secondary);">Progreso</span>
+                <span id="trainEpochLabel" style="font-family:var(--font-mono); color:var(--accent-primary);">0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div id="trainProgressFill" class="progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom: 10px;">
+              <div class="metric-box">
+                <div class="metric-label">Pérdida (Loss)</div>
+                <div id="metricLoss" class="metric-value">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Precisión</div>
+                <div id="metricAcc" class="metric-value">--</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Muestras</div>
+                <div id="metricSamples" class="metric-value">0</div>
+              </div>
+            </div>
+
+            <canvas id="trainingChart" class="chart-canvas" width="440" height="165"></canvas>
+
+            <details class="advanced">
+              <summary>Ajustes de entrenamiento <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></summary>
+              <div class="grid-2" style="gap:10px; margin-top:6px;">
                 <div>
                   <label class="field-label" for="inputEpochs">Épocas: <strong id="lblEpochs">20</strong></label>
                   <input id="inputEpochs" class="range-slider" type="range" min="5" max="60" step="5" value="20" />
@@ -128,59 +276,10 @@
                   </select>
                 </div>
               </div>
-
-              <div class="row" style="margin-bottom: 12px;">
-                <button id="btnTrainModel" class="btn btn-primary btn-lg" style="flex:1;" type="button" disabled>
-                  🚀 Entrenar Modelo
-                </button>
-                <button id="btnQuickDemo" class="btn btn-sm" type="button" title="Genera muestras rápidas con Cámara Virtual y entrena automáticamente">
-                  ⚡ Demo Rápida
-                </button>
-              </div>
-
-              <div style="margin-bottom: 10px;">
-                <div class="row-between" style="font-size:0.8rem; margin-bottom:5px;">
-                  <span id="trainStatusLabel" style="color:var(--text-secondary);">Captura al menos 2 clases (≥ 4 muestras c/u)</span>
-                  <span id="trainEpochLabel" style="font-family:var(--font-mono); color:var(--accent-primary);">0 / 0</span>
-                </div>
-                <div class="progress-track">
-                  <div id="trainProgressFill" class="progress-fill"></div>
-                </div>
-              </div>
-
-              <div class="metrics-grid" style="margin-bottom: 10px;">
-                <div class="metric-box">
-                  <div class="metric-label">Pérdida (Loss)</div>
-                  <div id="metricLoss" class="metric-value">--</div>
-                </div>
-                <div class="metric-box">
-                  <div class="metric-label">Precisión</div>
-                  <div id="metricAcc" class="metric-value">--</div>
-                </div>
-                <div class="metric-box">
-                  <div class="metric-label">Muestras</div>
-                  <div id="metricSamples" class="metric-value">0</div>
-                </div>
-              </div>
-
-              <canvas id="trainingChart" class="chart-canvas" width="440" height="165"></canvas>
-            </div>
-          </div>
-
-          <!-- Right Column: Classes Manager -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">🏷️ Clases y Muestras</h2>
-                <p class="card-subtitle">Mantén presionado <strong>"Capturar Ráfaga"</strong> o sube fotos para cada clase</p>
-              </div>
-              <div class="row">
-                <button id="btnAddClass" class="btn btn-primary btn-sm" type="button">+ Nueva Clase</button>
-                <button id="btnResetAllClasses" class="btn btn-danger btn-sm" type="button">↺ Reiniciar Todo</button>
-              </div>
-            </div>
-
-            <div id="classListContainer" class="class-list"></div>
+              <button id="btnQuickDemo" class="btn btn-block" style="margin-top:10px;" type="button" title="Genera muestras con la cámara virtual y entrena automáticamente">
+                <svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg> Demo rápida (sin cámara)
+              </button>
+            </details>
           </div>
         </div>
       </section>
@@ -294,152 +393,186 @@
       </section>
 
       <!-- TAB: PEOPLE COUNTING (YOLO11n + TRACKING) -->
-      <section id="view-count" class="view-panel" aria-label="Conteo de personas">
+      <section id="view-count" class="view-panel active" aria-label="Detección de peatones">
+        <div class="page-head" hidden>
+          <div>
+            <h1 class="page-title">Detectar peatones</h1>
+            <p class="page-subtitle">YOLO11n + seguimiento · todo se procesa en tu teléfono</p>
+          </div>
+          <span id="countModelPill" class="pill warn">
+            <span class="pill-dot"></span>
+            <span id="countModelText">Modelo sin cargar</span>
+          </span>
+        </div>
+
+        <div id="countModelError" class="model-error" role="alert" hidden>
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>
+          <div class="model-error-text">
+            <strong>No se pudo cargar el detector YOLO11n</strong>
+            <span id="countModelErrorDetail">No se pueden contar peatones hasta que cargue.</span>
+          </div>
+          <button type="button" id="btnCountModelRetry" class="btn btn-primary btn-sm">
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retry"></use></svg>
+            Reintentar
+          </button>
+        </div>
+
         <div class="grid-trainer grid-count">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">👥 Conteo de Personas</h2>
-                <p class="card-subtitle">Detección YOLO11n + seguimiento para contar personas distintas</p>
+          <!-- Left column: metrics + camera -->
+          <div class="stack">
+            <div class="hero-metrics">
+              <div class="hero-metric main">
+                <span class="hero-metric-label">Peatones distintos</span>
+                <span id="countMetricUnique" class="hero-metric-value">0</span>
               </div>
-              <span id="countModelPill" class="pill warn">
-                <span class="pill-dot"></span>
-                <span id="countModelText">Modelo sin cargar</span>
-              </span>
+              <div class="hero-metric">
+                <span class="hero-metric-label">Ahora</span>
+                <span id="countMetricInScene" class="hero-metric-value">0</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric-label">Máx. a la vez</span>
+                <span id="countMetricMax" class="hero-metric-value">0</span>
+              </div>
             </div>
 
-            <div class="row" style="margin-bottom:12px;">
-              <button id="btnCountCamera" class="btn btn-primary btn-sm" type="button">📷 Cámara en vivo</button>
-              <label class="btn btn-sm" style="cursor:pointer;">
-                🎞️ Subir video
-                <input id="inputCountVideo" type="file" accept="video/*" class="hidden" />
-              </label>
-              <label class="btn btn-sm" style="cursor:pointer;">
-                🖼️ Subir imagen
-                <input id="inputCountImage" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button id="btnCountSwitchCam" class="btn btn-sm hidden" type="button">🔄 Cámara</button>
-              <button id="btnCountStop" class="btn btn-danger btn-sm hidden" type="button">⏹ Detener</button>
-            </div>
-
-            <div class="camera-stage tall count-stage">
-              <canvas id="countCanvas" class="count-canvas hidden"></canvas>
-              <div id="countPlaceholder" class="camera-placeholder">
-                <div style="font-size:2.2rem;">👥</div>
-                <div>Elige una fuente: cámara en vivo, un video o una imagen</div>
-                <div style="font-size:0.78rem; color:var(--text-muted);">
-                  La primera vez se descarga el modelo YOLO11n (~10 MB); luego queda en caché.
+            <div class="card">
+              <div class="camera-stage count-stage">
+                <canvas id="countCanvas" class="count-canvas hidden"></canvas>
+                <div id="countPlaceholder" class="camera-placeholder">
+                  <svg class="ico placeholder-ico" aria-hidden="true"><use href="#i-users"/></svg>
+                  <div><strong>Elige una fuente</strong> para empezar a contar: cámara en vivo, un video o una foto.</div>
+                  <div class="placeholder-note">La primera vez se descarga el modelo YOLO11n (~11 MB); luego queda en caché.</div>
                 </div>
-              </div>
-              <div class="count-offscreen" aria-hidden="true">
-                <video id="countCamVideo" autoplay playsinline muted></video>
-                <video id="countFileVideo" playsinline muted preload="auto"></video>
-              </div>
-              <div class="camera-hud">
-                <div class="hud-top">
-                  <span id="countFpsChip" class="hud-chip">0 FPS</span>
-                  <span id="countStateChip" class="hud-chip">En espera</span>
+                <div class="count-offscreen" aria-hidden="true">
+                  <video id="countCamVideo" autoplay playsinline muted></video>
+                  <video id="countFileVideo" playsinline muted preload="auto"></video>
                 </div>
-                <div class="hud-bottom">
-                  <div>
-                    <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">En escena</div>
-                    <div id="countHudInScene" class="hud-pred-label">0</div>
+                <div class="camera-hud">
+                  <div class="hud-top">
+                    <span id="countFpsChip" class="hud-chip">0 FPS</span>
+                    <span id="countStateChip" class="hud-chip">En espera</span>
                   </div>
-                  <div style="text-align:right;">
-                    <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase;">Personas distintas</div>
-                    <div id="countHudUnique" class="hud-pred-conf">0</div>
+                  <!-- Kept for countView.js; the same numbers are shown in the metrics above. -->
+                  <div class="hud-bottom hidden" aria-hidden="true">
+                    <span id="countHudInScene">0</span>
+                    <span id="countHudUnique">0</span>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div id="countProgressWrap" class="count-progress hidden">
-              <div class="count-progress-bar"><div id="countProgressFill"></div></div>
-              <span id="countProgressText">0%</span>
+              <div id="countProgressWrap" class="count-progress hidden">
+                <div class="count-progress-bar"><div id="countProgressFill"></div></div>
+                <span id="countProgressText">0%</span>
+              </div>
+
+              <div class="source-grid" role="group" aria-label="Fuente a analizar">
+                <button id="btnCountCamera" class="source-btn" type="button" data-source="camera">
+                  <svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>
+                  <span>Cámara</span>
+                </button>
+                <label class="source-btn" data-source="video">
+                  <svg class="ico" aria-hidden="true"><use href="#i-video"/></svg>
+                  <span>Video</span>
+                  <input id="inputCountVideo" type="file" accept="video/*" class="visually-hidden" />
+                </label>
+                <label class="source-btn" data-source="image">
+                  <svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>
+                  <span>Foto</span>
+                  <input id="inputCountImage" type="file" accept="image/*" class="visually-hidden" />
+                </label>
+              </div>
+
+              <div class="row source-actions">
+                <p id="countSourceLabel" class="source-label">Sin fuente activa</p>
+                <button id="btnCountSwitchCam" class="btn btn-sm hidden" type="button">
+                  <svg class="ico" aria-hidden="true"><use href="#i-switch"/></svg> Cambiar cámara
+                </button>
+                <button id="btnCountStop" class="btn btn-danger btn-sm hidden" type="button">
+                  <svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg> Detener
+                </button>
+              </div>
             </div>
           </div>
 
+          <!-- Right column: detection mode + history -->
           <div class="stack">
             <div class="card">
               <div class="card-header">
-                <div>
-                  <h2 class="card-title">📈 Resultados</h2>
-                  <p id="countSourceLabel" class="card-subtitle">Sin fuente activa</p>
-                </div>
+                <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg> Modo de detección</h2>
               </div>
-              <div class="metrics-grid" style="margin-bottom:10px;">
-                <div class="metric-box">
-                  <div class="metric-label">Distintas</div>
-                  <div id="countMetricUnique" class="metric-value">0</div>
-                </div>
-                <div class="metric-box">
-                  <div class="metric-label">En escena</div>
-                  <div id="countMetricInScene" class="metric-value">0</div>
-                </div>
-                <div class="metric-box">
-                  <div class="metric-label">Máx. simultáneo</div>
-                  <div id="countMetricMax" class="metric-value">0</div>
-                </div>
+              <div class="segmented" role="group" aria-label="Modo de detección">
+                <button class="seg-btn" type="button" data-preset="rapido" aria-pressed="false">Rápido<small>celulares lentos</small></button>
+                <button class="seg-btn" type="button" data-preset="equilibrado" aria-pressed="true">Equilibrado<small>recomendado</small></button>
+                <button class="seg-btn" type="button" data-preset="preciso" aria-pressed="false">Preciso<small>más lento</small></button>
               </div>
-              <canvas id="countChart" class="chart-canvas"></canvas>
-              <div class="row" style="margin-top:10px;">
-                <button id="btnCountReset" class="btn btn-sm" type="button">↺ Reiniciar conteo</button>
-                <button id="btnCountCsv" class="btn btn-sm" type="button" disabled>⬇ Descargar CSV</button>
-                <span id="countFramesInfo" style="margin-left:auto; font-size:0.78rem; color:var(--text-muted);">0 cuadros</span>
-              </div>
+              <p id="countPresetHint" class="preset-hint">640 px de entrada · video a 10 cuadros/s</p>
+
+              <details class="advanced">
+                <summary>Ajustes avanzados <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></summary>
+                <div class="stack" style="gap:10px; margin-top:6px;">
+                  <div>
+                    <label class="field-label" for="countConfSlider">
+                      Confianza mínima: <strong id="countConfVal">45%</strong>
+                    </label>
+                    <input id="countConfSlider" class="range-slider" type="range" min="15" max="90" value="45" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="countIouSlider">
+                      Solapamiento NMS (IoU): <strong id="countIouVal">45%</strong>
+                    </label>
+                    <input id="countIouSlider" class="range-slider" type="range" min="20" max="80" value="45" />
+                  </div>
+                  <div class="grid-2" style="gap:10px;">
+                    <div>
+                      <label class="field-label" for="countInputSize">Resolución de entrada</label>
+                      <select id="countInputSize" class="select">
+                        <option value="320">320 px (rápido)</option>
+                        <option value="480">480 px</option>
+                        <option value="640" selected>640 px (preciso)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="countSampleFps">Muestreo de video</label>
+                      <select id="countSampleFps" class="select">
+                        <option value="5">5 cuadros/s</option>
+                        <option value="10" selected>10 cuadros/s</option>
+                        <option value="15">15 cuadros/s</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="field-label" for="countMinHits">
+                      Cuadros para confirmar un peatón: <strong id="countMinHitsVal">3</strong>
+                    </label>
+                    <input id="countMinHits" class="range-slider" type="range" min="1" max="8" value="3" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="countMaxAge">
+                      Tiempo de memoria al desaparecer: <strong id="countMaxAgeVal">2.0 s</strong>
+                    </label>
+                    <input id="countMaxAge" class="range-slider" type="range" min="5" max="60" value="20" />
+                  </div>
+                  <p class="field-help">
+                    Un peatón se cuenta una sola vez, cuando se le asigna un ID estable. Si sale de cuadro
+                    más tiempo que la "memoria" y vuelve, se cuenta como nuevo.
+                  </p>
+                </div>
+              </details>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h2 class="card-title">⚙️ Ajustes del Detector</h2>
+                <h2 class="card-title"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg> Peatones en el tiempo</h2>
+                <span id="countFramesInfo" class="card-meta">0 cuadros</span>
               </div>
-              <div class="stack" style="gap:10px;">
-                <div>
-                  <label class="field-label" for="countConfSlider">
-                    Confianza mínima: <strong id="countConfVal">45%</strong>
-                  </label>
-                  <input id="countConfSlider" class="range-slider" type="range" min="15" max="90" value="45" />
-                </div>
-                <div>
-                  <label class="field-label" for="countIouSlider">
-                    Solapamiento NMS (IoU): <strong id="countIouVal">45%</strong>
-                  </label>
-                  <input id="countIouSlider" class="range-slider" type="range" min="20" max="80" value="45" />
-                </div>
-                <div class="grid-2" style="gap:10px;">
-                  <div>
-                    <label class="field-label" for="countInputSize">Resolución de entrada</label>
-                    <select id="countInputSize" class="select">
-                      <option value="320">320 px (rápido)</option>
-                      <option value="480">480 px</option>
-                      <option value="640" selected>640 px (preciso)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="field-label" for="countSampleFps">Muestreo de video</label>
-                    <select id="countSampleFps" class="select">
-                      <option value="5">5 cuadros/s</option>
-                      <option value="10" selected>10 cuadros/s</option>
-                      <option value="15">15 cuadros/s</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label class="field-label" for="countMinHits">
-                    Cuadros para confirmar una persona: <strong id="countMinHitsVal">3</strong>
-                  </label>
-                  <input id="countMinHits" class="range-slider" type="range" min="1" max="8" value="3" />
-                </div>
-                <div>
-                  <label class="field-label" for="countMaxAge">
-                    Tiempo de memoria al desaparecer: <strong id="countMaxAgeVal">2.0 s</strong>
-                  </label>
-                  <input id="countMaxAge" class="range-slider" type="range" min="5" max="60" value="20" />
-                </div>
-                <p style="font-size:0.78rem; color:var(--text-muted); margin:0; line-height:1.5;">
-                  Una persona se cuenta una sola vez cuando se le asigna un ID estable. Si sale de cuadro
-                  más tiempo que la "memoria" y vuelve, se contará como nueva.
-                </p>
+              <canvas id="countChart" class="chart-canvas"></canvas>
+              <div class="action-row">
+                <button id="btnCountReset" class="btn" type="button">
+                  <svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg> Reiniciar
+                </button>
+                <button id="btnCountCsv" class="btn" type="button" disabled>
+                  <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Descargar CSV
+                </button>
               </div>
             </div>
           </div>
@@ -726,23 +859,24 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Navegación móvil">
-      <button class="bottom-nav-btn active" data-tab="train" type="button">
-        <span class="nav-icon">📸</span>
-        <span>Entrenar</span>
-      </button>
-      <button class="bottom-nav-btn" data-tab="live" type="button">
-        <span class="nav-icon">🎯</span>
+      <button class="bottom-nav-btn active" data-tab="count" type="button">
+        <span class="nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>
         <span>Detectar</span>
       </button>
-      <button class="bottom-nav-btn" data-tab="count" type="button">
-        <span class="nav-icon">👥</span>
-        <span>Contar</span>
+      <button class="bottom-nav-btn" data-tab="train" type="button">
+        <span class="nav-icon"><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>
+        <span>Entrenar</span>
       </button>
-      <button class="bottom-nav-btn" data-tab="program" type="button">
+      <!-- Hidden tabs: kept in code, not exposed in the UI -->
+      <button class="bottom-nav-btn hidden" data-tab="live" type="button">
+        <span class="nav-icon">🎯</span>
+        <span>Clasificar</span>
+      </button>
+      <button class="bottom-nav-btn hidden" data-tab="program" type="button">
         <span class="nav-icon">🧩</span>
         <span>Programar</span>
       </button>
-      <button class="bottom-nav-btn" data-tab="model" type="button">
+      <button class="bottom-nav-btn hidden" data-tab="model" type="button">
         <span class="nav-icon">💾</span>
         <span>Modelo</span>
       </button>

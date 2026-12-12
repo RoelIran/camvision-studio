@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>02 · Tarjetas con presets — Sistema inteligente basado en YOLO para la detección y el conteo automatizado de peatones en Lima Metropolitana, 2026</title>
+<style>
+:root{--bg-base:#ededed;--bg-surface:#ffffff;--bg-elevated:#f4f4f4;--bg-card:#ffffff;--bg-glass:rgba(255,255,255,.88);--border-subtle:rgba(36,54,89,.12);--border-strong:rgba(36,54,89,.24);--accent-primary:#002b9d;--accent-secondary:#007fff;--success:#166534;--success-bg:rgba(21,128,61,.10);--warning:#92400e;--warning-bg:rgba(180,83,9,.10);--danger:#b91c1c;--danger-bg:rgba(185,28,28,.10);--text-primary:#243659;--text-secondary:#4d628a;--text-muted:#4d628a;--font-sans:Arial,"Helvetica Neue",Helvetica,sans-serif;--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius-sm:8px;--radius-md:12px;--radius-lg:20px;--radius-xl:28px;--radius-pill:9999px;--shadow-md:0 8px 24px rgba(0,43,157,.10);--shadow-lg:0 16px 40px rgba(0,18,46,.25);--ease:cubic-bezier(.22,1,.36,1);--accent-gradient:#e30512;--accent-glow:0 7px 20px rgba(227,5,18,.22);--info-bg:rgba(0,43,157,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f8;color:var(--text-primary);font-family:var(--font-sans);font-size:15px;line-height:1.5;padding:28px;display:flex;gap:40px;justify-content:center}
+figure{margin:0}
+figcaption{color:#243659;font-size:13px;text-align:center;margin-top:10px}
+.phone{width:390px;height:844px;border-radius:44px;border:10px solid #0b1730;background:var(--bg-base);background-image:radial-gradient(circle at 12% 0%,rgba(0,43,157,.35),transparent 36%),radial-gradient(circle at 88% 8%,rgba(227,5,18,.10),transparent 38%);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.scroll{position:absolute;inset:0 0 72px;overflow-y:auto;padding:0 14px 20px;scrollbar-width:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent-primary);outline-offset:2px}
+.mono{font-family:var(--font-mono)}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 12px}
+header h1{margin:0;font-size:20px;font-weight:800}
+header p{margin:0;color:var(--text-muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;background:var(--success-bg);color:var(--success)}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--text-secondary)}
+.hero{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.hero div{background:var(--bg-elevated);border-radius:var(--radius-md);padding:10px 12px}
+.hero small{display:block;color:var(--text-muted);font-size:12px;font-weight:600}
+.hero b{font:800 30px/1.1 var(--font-mono)}
+.hero .main{background:#002b9d;border:1px solid rgba(13,194,242,.35)}
+.hero .main b{font-size:40px}
+.cam{position:relative;border-radius:var(--radius-md);overflow:hidden;aspect-ratio:4/3;background:#e3e9f2}
+.cam svg{width:100%;height:100%;display:block}
+.cam .badge{position:absolute;top:8px;left:8px;padding:4px 9px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;background:var(--bg-glass);border:1px solid var(--border-subtle)}
+.cam .badge i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger);margin-right:6px}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sources button{min-height:64px;border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--bg-elevated);font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sources button span{font-size:20px}
+.sources button[aria-pressed=true]{background:var(--accent-gradient);border-color:transparent;box-shadow:var(--accent-glow)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg-elevated);padding:5px;border-radius:var(--radius-md)}
+.seg button{min-height:52px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;color:var(--text-secondary);line-height:1.2}
+.seg button small{display:block;font-weight:500;font-size:11px;color:var(--text-muted)}
+.seg button[aria-pressed=true]{background:var(--bg-surface);color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--accent-primary)}
+details{margin-top:10px;border-top:1px solid var(--border-subtle);padding-top:10px}
+summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:14px;color:var(--text-secondary);cursor:pointer;list-style:none}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;min-height:48px;border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--bg-elevated);font-weight:600;font-size:14px}
+.chart{height:90px;margin-bottom:10px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:72px;display:grid;grid-template-columns:1fr 1fr;background:rgba(0,26,102,.96);border-top:1px solid var(--border-subtle)}
+.tabbar button{border:0;background:none;font-size:12px;font-weight:600;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.tabbar button span{font-size:20px}
+.tabbar button[aria-current=page]{color:var(--text-primary)}
+.tabbar button[aria-current=page]::before{content:"";position:absolute;top:0;width:48px;height:3px;border-radius:0 0 4px 4px;background:var(--accent-gradient)}
+/* train */
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps span{flex:1;text-align:center;padding:8px 4px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;background:var(--bg-elevated);color:var(--text-muted)}
+.steps span.on{background:var(--info-bg,rgba(13,194,242,.14));color:var(--accent-primary);box-shadow:inset 0 0 0 1px rgba(13,194,242,.4)}
+.steps span.done{color:var(--success)}
+.clsrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-subtle)}
+.clsrow:last-of-type{border-bottom:0}
+.clsrow i{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+.clsrow .name{flex:1;font-weight:600}
+.clsrow .count{font:700 13px var(--font-mono);color:var(--text-muted)}
+.clsrow .count.ok{color:var(--success)}
+.clsrow .count.low{color:var(--warning)}
+.clsrow button{min-width:96px;min-height:44px;border-radius:var(--radius-md);border:0;background:var(--accent-gradient);font-weight:700;font-size:13px}
+.add{width:100%;min-height:44px;border-radius:var(--radius-md);border:1px dashed var(--border-strong);background:transparent;font-weight:600;color:var(--text-secondary);margin-top:6px}
+.primary{width:100%;min-height:54px;border:0;border-radius:var(--radius-lg);background:var(--accent-gradient);box-shadow:var(--accent-glow);font-size:16px;font-weight:700}
+.hint{margin:8px 0 0;font-size:13px;color:var(--warning)}
+
+/* Tema claro UCV */
+body{background:#d6d9de}
+.phone{background-image:none}
+.tabbar{background:rgba(255,255,255,.96)}
+.primary,.hold,.sources button[aria-pressed=true],.clsrow button,.btns .primary,.btn-primary{color:#fff}
+.card,.tile{box-shadow:0 10px 24px rgba(0,43,157,.08)}
+.hero div{background:#fff;box-shadow:0 10px 24px rgba(0,43,157,.08)}
+.hero .main{background:#002b9d;border-color:#002b9d;color:#fff}
+.hero .main small{color:rgba(255,255,255,.85)}
+
+/* Íconos de línea (estilo Lucide, ISC) */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=page] .ico{color:#e30512}
+.tile .ic{color:var(--accent-primary)}
+.tile.rec .ic{color:#fff}
+.phone svg.ico{width:1.15em;height:1.15em;display:inline-block}
+.tile .go svg.ico{width:22px;height:22px}
+
+/* Escena de cámara clara */
+.glass,.cam .badge,.progress{box-shadow:0 6px 18px rgba(0,43,157,.14)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-switch" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol></defs></svg>
+<main style="display:flex;gap:40px">
+<figure>
+<section class="phone" aria-label="Pantalla Detectar">
+ <div class="scroll">
+  <header><div><h1>Detección de peatones</h1><p>UCV · YOLO11n en tu navegador</p></div><span class="pill"><i></i>Listo</span></header>
+  <div class="hero" role="status" aria-live="polite">
+    <div class="main"><small>Peatones distintos</small><b>12</b></div>
+    <div><small>Ahora</small><b>3</b></div>
+    <div><small>Máx. a la vez</small><b>5</b></div>
+  </div>
+  <section class="card" style="margin-top:12px" aria-label="Cámara">
+    <div class="cam" role="img" aria-label="Cámara en vivo con 3 peatones en recuadros de color">
+      <svg viewBox="0 0 320 240" aria-hidden="true"><rect width="320" height="240" fill="#e3e9f2"/><rect y="170" width="320" height="70" fill="#c9d3e1"/><g fill="#8d9bb3"><circle cx="80" cy="80" r="16"/><rect x="60" y="98" width="40" height="100" rx="18"/><circle cx="165" cy="70" r="18"/><rect x="142" y="90" width="46" height="112" rx="20"/><circle cx="250" cy="90" r="14"/><rect x="232" y="106" width="36" height="88" rx="16"/></g><g fill="none" stroke-width="2.5"><rect x="54" y="60" width="52" height="142" rx="4" stroke="#002b9d"/><rect x="136" y="48" width="58" height="158" rx="4" stroke="#0f766e"/><rect x="228" y="72" width="44" height="126" rx="4" stroke="#e30512"/></g><g font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="#ffffff"><rect x="54" y="47" width="28" height="13" fill="#002b9d"/><text x="58" y="57">#4</text><rect x="136" y="35" width="28" height="13" fill="#0f766e"/><text x="140" y="45">#7</text><rect x="228" y="59" width="28" height="13" fill="#e30512"/><text x="232" y="69">#9</text></g></svg>
+      <span class="badge"><i></i>En vivo · 14 FPS</span>
+    </div>
+    <div class="sources" role="group" aria-label="Fuente">
+      <button aria-pressed="true"><span><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></span>Cámara</button><button aria-pressed="false"><span><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg></span>Video</button><button aria-pressed="false"><span><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg></span>Foto</button>
+    </div>
+  </section>
+  <section class="card" aria-label="Modo de detección">
+    <h2>Modo de detección</h2>
+    <div class="seg" role="group" aria-label="Precisión">
+      <button aria-pressed="false">Rápido<small>celulares lentos</small></button>
+      <button aria-pressed="true">Equilibrado<small>recomendado</small></button>
+      <button aria-pressed="false">Preciso<small>más lento</small></button>
+    </div>
+    <details><summary>Ajustes avanzados <span aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></span></summary><p style="margin:0;color:var(--text-muted);font-size:13px">Confianza, NMS, resolución, cuadros por segundo, confirmación y memoria.</p></details>
+  </section>
+  <section class="card" aria-label="Historial">
+    <h2>Peatones en el tiempo</h2>
+    <svg class="chart" viewBox="0 0 320 90" width="100%" aria-label="Gráfico: peatones distintos suben de 0 a 12 en 2 minutos"><polyline fill="none" stroke="#002b9d" stroke-width="2.5" points="0,85 40,78 80,70 120,60 160,52 200,40 240,30 280,22 320,12"/><polyline fill="none" stroke="#e30512" stroke-width="2" points="0,85 40,75 80,80 120,70 160,78 200,72 240,76 280,70 320,74"/></svg>
+    <div class="actions"><button><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg> Reiniciar</button><button><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Descargar CSV</button></div>
+  </section>
+ </div>
+ <nav class="tabbar" aria-label="Navegación"><button aria-current="page"><span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>Detectar</button><button><span><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>Entrenar</button></nav>
+</section>
+<figcaption>Detectar: los números primero, la cámara después y 3 modos en lugar de 6 sliders</figcaption>
+</figure>
+
+<figure>
+<section class="phone" aria-label="Pantalla Entrenar">
+ <div class="scroll">
+  <header><div><h1>Entrenar</h1><p>Enseña a la IA con tu cámara</p></div><span class="pill"><i></i>MobileNet</span></header>
+  <div class="steps" aria-label="Progreso"><span class="done"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg> 1 Clases</span><span class="on">2 Capturar</span><span>3 Entrenar</span></div>
+  <section class="card" aria-label="Cámara">
+    <div class="cam" style="aspect-ratio:16/10" role="img" aria-label="Vista de cámara"><svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#e3e9f2"/><g fill="#8d9bb3"><rect x="130" y="80" width="60" height="100" rx="26"/><rect x="128" y="36" width="13" height="56" rx="6"/><rect x="146" y="26" width="13" height="62" rx="6"/><rect x="164" y="26" width="13" height="62" rx="6"/><rect x="182" y="34" width="13" height="56" rx="6"/></g></svg><span class="badge" style="background:var(--bg-glass)"><svg class="ico" aria-hidden="true"><use href="#i-switch"/></svg> Trasera</span></div>
+  </section>
+  <section class="card" aria-label="Clases">
+    <h2>Tus clases</h2>
+    <div class="clsrow"><i style="background:#0dc2f2"></i><span class="name">Mano abierta</span><span class="count ok">24 <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><button>Mantener <svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></button></div>
+    <div class="clsrow"><i style="background:#002b9d"></i><span class="name">Puño</span><span class="count ok">18 <svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><button>Mantener <svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></button></div>
+    <div class="clsrow"><i style="background:#ff5a5f"></i><span class="name">Fondo</span><span class="count low">1</span><button>Mantener <svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></button></div>
+    <button class="add"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Agregar clase</button>
+  </section>
+  <button class="primary" disabled style="opacity:.55"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg> Entrenar modelo</button>
+  <p class="hint"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg> Falta: “Fondo” necesita al menos 2 fotos.</p>
+ </div>
+ <nav class="tabbar" aria-label="Navegación"><button><span><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>Detectar</button><button aria-current="page"><span><svg class="ico" aria-hidden="true"><use href="#i-cap"/></svg></span>Entrenar</button></nav>
+</section>
+<figcaption>Entrenar: pasos visibles y estado claro de cada clase</figcaption>
+</figure>
+</main>
+</body>
+</html>

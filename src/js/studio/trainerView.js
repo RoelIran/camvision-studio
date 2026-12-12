@@ -8,6 +8,26 @@ import { cameraManager, VIRTUAL_CARDS } from '../camera/cameraManager.js';
 import { visionEngine } from '../ml/visionEngine.js';
 import { drawTrainingChart } from '../utils/chart.js';
 import { playShutterClick, playSuccessChime } from '../utils/audio.js';
+import { icon } from '../utils/icons.js';
+
+/** Samples a class needs before it counts toward training (same rule as the train button). */
+const MIN_SAMPLES_PER_CLASS = 2;
+
+/**
+ * Explains why training is not available yet, or returns null when it is.
+ * @param {Array<{name:string, samples:Array}>} classes
+ */
+export function trainingBlockReason(classes, { aiReady = true, isTraining = false } = {}) {
+  if (!aiReady) return 'Cargando la red base MobileNet v2…';
+  if (isTraining) return null;
+  const ready = classes.filter((c) => c.samples.length >= MIN_SAMPLES_PER_CLASS);
+  if (ready.length >= 2) return null;
+  const missing = classes
+    .filter((c) => c.samples.length < MIN_SAMPLES_PER_CLASS)
+    .map((c) => `“${c.name}” (${c.samples.length} de ${MIN_SAMPLES_PER_CLASS})`);
+  const need = 2 - ready.length;
+  return `Falta: ${need === 1 ? 'una clase más' : '2 clases'} con al menos ${MIN_SAMPLES_PER_CLASS} fotos. Sin fotos suficientes: ${missing.join(', ')}.`;
+}
 
 export function initTrainerView({ showToast, onModelSaved }) {
   const classListContainer = document.getElementById('classListContainer');
@@ -29,6 +49,7 @@ export function initTrainerView({ showToast, onModelSaved }) {
   const trainingChart = document.getElementById('trainingChart');
   const modelReadyPill = document.getElementById('modelReadyPill');
   const modelReadyText = document.getElementById('modelReadyText');
+  const trainSteps = document.getElementById('trainSteps');
 
   let burstInterval = null;
   let activeBurstBtn = null;
@@ -101,7 +122,7 @@ export function initTrainerView({ showToast, onModelSaved }) {
       }
     }
     if (added > 0) {
-      showToast(`Se agregaron ${added} muestra(s) a "${cls.name}".`, 'ok');
+      showToast(`Se agregaron ${added} ${added === 1 ? 'foto' : 'fotos'} a "${cls.name}".`, 'ok');
       updateClassCardUI(cls);
       updateTrainingReadiness();
     }
@@ -112,10 +133,16 @@ export function initTrainerView({ showToast, onModelSaved }) {
     if (!card) return;
     const countEl = card.querySelector('.sample-count-badge');
     const strip = card.querySelector('.thumb-strip');
-    if (countEl) countEl.textContent = `${cls.samples.length} muestras`;
+    if (countEl) {
+      const n = cls.samples.length;
+      const enough = n >= MIN_SAMPLES_PER_CLASS;
+      countEl.innerHTML = `${n} ${n === 1 ? 'foto' : 'fotos'}${enough ? ` ${icon('check')}` : ''}`;
+      countEl.classList.toggle('ok', enough);
+      countEl.classList.toggle('low', !enough);
+    }
     if (strip) {
       if (cls.samples.length === 0) {
-        strip.innerHTML = '<span class="thumb-empty">Sin muestras aún — mantén "Capturar Ráfaga" o sube fotos</span>';
+        strip.innerHTML = '<span class="thumb-empty">Sin fotos aún: mantén presionado “Capturar” o sube fotos</span>';
       } else {
         const recent = cls.samples.slice(-18);
         strip.innerHTML = recent
@@ -136,20 +163,22 @@ export function initTrainerView({ showToast, onModelSaved }) {
       card.dataset.classId = cls.id;
       card.style.setProperty('--class-color', cls.color);
 
+      const safeName = escapeHtml(cls.name);
       card.innerHTML = `
         <div class="class-card-top">
-          <input type="text" class="class-name-input" value="${escapeHtml(cls.name)}" aria-label="Nombre de clase" />
-          <span class="sample-count-badge">${cls.samples.length} muestras</span>
-          <button class="icon-btn btn-clear-samples" type="button" title="Vaciar muestras de esta clase">🧹</button>
-          <button class="icon-btn btn-delete-class" type="button" title="Eliminar clase" ${classes.length <= 2 ? 'disabled' : ''}>✕</button>
+          <span class="class-dot" aria-hidden="true"></span>
+          <input type="text" class="class-name-input" value="${safeName}" aria-label="Nombre de clase" />
+          <span class="sample-count-badge"></span>
+          <button class="icon-btn btn-clear-samples" type="button" title="Vaciar fotos de esta clase" aria-label="Vaciar fotos de ${safeName}">${icon('eraser')}</button>
+          <button class="icon-btn btn-delete-class" type="button" title="Eliminar clase" aria-label="Eliminar clase ${safeName}" ${classes.length <= 2 ? 'disabled' : ''}>${icon('trash')}</button>
         </div>
         <div class="thumb-strip"></div>
-        <div class="row" style="margin-top:8px;">
-          <button class="btn burst-btn" style="flex:1;" type="button">📸 Mantener para Capturar Ráfaga</button>
-          <button class="btn btn-sm btn-single-cap" type="button" title="Capturar 1 foto">+1</button>
-          <label class="btn btn-sm" style="cursor:pointer;" title="Subir imágenes desde galería/PC">
-            📁 Subir
-            <input type="file" accept="image/*" multiple class="hidden input-upload-class" />
+        <div class="class-actions">
+          <button class="btn burst-btn" type="button" aria-label="Mantén presionado para capturar fotos de ${safeName} en ráfaga">${icon('camera')} Capturar</button>
+          <button class="btn btn-single-cap" type="button" title="Capturar 1 foto" aria-label="Capturar 1 foto de ${safeName}">+1</button>
+          <label class="btn upload-btn" title="Subir imágenes desde la galería o la PC">
+            ${icon('upload')} Subir
+            <input type="file" accept="image/*" multiple class="visually-hidden input-upload-class" aria-label="Subir fotos para ${safeName}" />
           </label>
         </div>
       `;
@@ -162,7 +191,7 @@ export function initTrainerView({ showToast, onModelSaved }) {
 
       card.querySelector('.btn-clear-samples').addEventListener('click', () => {
         store.clearClassSamples(cls.id);
-        showToast(`Muestras de "${cls.name}" borradas.`, 'info');
+        showToast(`Fotos de "${cls.name}" borradas.`, 'info');
       });
 
       card.querySelector('.btn-delete-class').addEventListener('click', () => {
@@ -207,13 +236,31 @@ export function initTrainerView({ showToast, onModelSaved }) {
     updateTrainingReadiness();
   }
 
+  function updateSteps(readyCount) {
+    if (!trainSteps) return;
+    const done = {
+      classes: store.state.classes.length >= 2,
+      capture: readyCount >= 2,
+      train: Boolean(store.state.modelTrained),
+    };
+    const current = ['classes', 'capture', 'train'].find((k) => !done[k]) || null;
+    trainSteps.querySelectorAll('[data-step]').forEach((li) => {
+      const key = li.dataset.step;
+      li.classList.toggle('done', done[key]);
+      li.classList.toggle('current', key === current);
+      if (key === current) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+    });
+  }
+
   function updateTrainingReadiness() {
     const total = store.getTotalSamples();
     metricSamples.textContent = String(total);
 
-    const readyClasses = store.state.classes.filter((c) => c.samples.length >= 2);
+    const readyClasses = store.state.classes.filter((c) => c.samples.length >= MIN_SAMPLES_PER_CLASS);
     const canTrain = store.state.aiReady && !store.state.isTraining && readyClasses.length >= 2;
     btnTrainModel.disabled = !canTrain;
+    updateSteps(readyClasses.length);
 
     if (!store.state.isTraining) {
       if (store.state.modelTrained) {
@@ -224,13 +271,10 @@ export function initTrainerView({ showToast, onModelSaved }) {
         modelReadyText.textContent = 'Sin entrenar';
       }
 
-      if (!store.state.aiReady) {
-        trainStatusLabel.textContent = 'Cargando red base MobileNet v2...';
-      } else if (readyClasses.length < 2) {
-        trainStatusLabel.textContent = 'Captura al menos 2 clases (≥ 4 muestras recomendadas c/u)';
-      } else {
-        trainStatusLabel.textContent = `Listo para entrenar ${readyClasses.length} clases con ${total} muestras`;
-      }
+      const reason = trainingBlockReason(store.state.classes, { aiReady: store.state.aiReady });
+      trainStatusLabel.classList.toggle('warn', Boolean(reason) && store.state.aiReady);
+      trainStatusLabel.textContent =
+        reason || `Listo para entrenar ${readyClasses.length} clases con ${total} fotos.`;
     }
   }
 
