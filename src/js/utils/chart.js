@@ -128,7 +128,7 @@ export function drawCountChart(canvas, timeline = []) {
 
   ctx.font = '600 11px Arial, sans-serif';
   ctx.fillStyle = '#002b9d';
-  ctx.fillText('● Distintas (acumulado)', pad.left, 14);
+  ctx.fillText('● Distintos (acumulado)', pad.left, 14);
   ctx.fillStyle = '#e30512';
   ctx.fillText('● En escena', pad.left + 160, 14);
 

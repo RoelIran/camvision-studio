@@ -6,11 +6,11 @@
  */
 
 export const VIRTUAL_CARDS = [
-  { id: 'arrow_up', label: 'Avanzar', icon: '⬆️', bg: '#072a40', accent: '#38bdf8', shape: 'arrow_up' },
-  { id: 'turn_right', label: 'Girar Der', icon: '↪️', bg: '#271242', accent: '#c084fc', shape: 'turn_right' },
-  { id: 'turn_left', label: 'Girar Izq', icon: '↩️', bg: '#08332c', accent: '#34d399', shape: 'turn_left' },
-  { id: 'stop', label: 'Alerta', icon: '🛑', bg: '#3f0c14', accent: '#fb7185', shape: 'stop' },
-  { id: 'neutral', label: 'Neutro', icon: '⬜', bg: '#111827', accent: '#64748b', shape: 'neutral' },
+  { id: 'arrow_up', label: 'Avanzar', icon: 'arrow-up', bg: '#072a40', accent: '#38bdf8', shape: 'arrow_up' },
+  { id: 'turn_right', label: 'Girar Der', icon: 'turn-right', bg: '#271242', accent: '#c084fc', shape: 'turn_right' },
+  { id: 'turn_left', label: 'Girar Izq', icon: 'turn-left', bg: '#08332c', accent: '#34d399', shape: 'turn_left' },
+  { id: 'stop', label: 'Alerta', icon: 'octagon', bg: '#3f0c14', accent: '#fb7185', shape: 'stop' },
+  { id: 'neutral', label: 'Neutro', icon: 'stop', bg: '#111827', accent: '#64748b', shape: 'neutral' },
 ];
 
 class CameraManager {

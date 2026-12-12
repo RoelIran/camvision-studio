@@ -122,7 +122,7 @@ export function initTrainerView({ showToast, onModelSaved }) {
       }
     }
     if (added > 0) {
-      showToast(`Se agregaron ${added} muestra(s) a "${cls.name}".`, 'ok');
+      showToast(`Se agregaron ${added} ${added === 1 ? 'foto' : 'fotos'} a "${cls.name}".`, 'ok');
       updateClassCardUI(cls);
       updateTrainingReadiness();
     }
@@ -191,7 +191,7 @@ export function initTrainerView({ showToast, onModelSaved }) {
 
       card.querySelector('.btn-clear-samples').addEventListener('click', () => {
         store.clearClassSamples(cls.id);
-        showToast(`Muestras de "${cls.name}" borradas.`, 'info');
+        showToast(`Fotos de "${cls.name}" borradas.`, 'info');
       });
 
       card.querySelector('.btn-delete-class').addEventListener('click', () => {

@@ -6,6 +6,7 @@
 
 import { store, createDefaultMappings } from './state/store.js';
 import { cameraManager, VIRTUAL_CARDS } from './camera/cameraManager.js';
+import { icon } from './utils/icons.js';
 import { visionEngine } from './ml/visionEngine.js';
 import { initTrainerView } from './studio/trainerView.js';
 import { initLiveView } from './studio/liveView.js';
@@ -88,7 +89,7 @@ function renderVirtualCardBars() {
     bar.innerHTML = VIRTUAL_CARDS.map(
       (c) => `
       <button type="button" class="virtual-card-btn ${cameraManager.virtualCardId === c.id ? 'active' : ''}" data-vcard="${c.id}">
-        <span>${c.icon}</span><span>${c.label}</span>
+        ${icon(c.icon)}<span>${c.label}</span>
       </button>
     `
     ).join('');
