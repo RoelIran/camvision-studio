@@ -927,6 +927,10 @@
   margin: 2px 2px 12px;
 }
 
+.page-head[hidden] {
+  display: none;
+}
+
 .page-title {
   margin: 0;
   font-size: 1.35rem;
